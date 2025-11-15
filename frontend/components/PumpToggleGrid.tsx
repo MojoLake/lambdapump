@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { fetchDecision24Plan, type Decision24RequestBody } from '@/lib/apiClient';
+import { fetchDecision24Plan, fetchHealth, type Decision24RequestBody } from '@/lib/apiClient';
 
 import styles from './PumpToggleGrid.module.css';
 
