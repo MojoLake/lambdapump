@@ -20,47 +20,6 @@ DECISION24_INTERVAL_MINUTES = 15
 DECISION24_STEP_COUNT = 96
 DECISION24_DEFAULT_TIMEZONE = "UTC+02:00"
 DECISION24_DEFAULT_PUMP_IDS = ["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4"]
-DECISION24_HEURISTIC_VERSION = "llm-v1"
-DECISION24_PROMPT_TEMPLATE_ID = "decision24-plan-v1"
-DECISION24_ASSUMPTIONS = [
-    "All pumps start in OFF state.",
-    "Level L1 is treated as empty at plan start.",
-]
-DECISION24_LLM_TIMEOUT_SECONDS = 30
-DECISION24_LLM_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
-        "plan_version": {"type": "string"},
-        "steps": {
-            "type": "array",
-            "minItems": DECISION24_STEP_COUNT,
-            "maxItems": DECISION24_STEP_COUNT,
-            "items": {
-                "type": "object",
-                "properties": {
-                    "index": {"type": "integer"},
-                    "timestamp": {"type": "string"},
-                    "pump_states": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "id": {"type": "string"},
-                                "is_on": {"type": "boolean"},
-                                "frequency": {"type": ["number", "null"]},
-                            },
-                            "required": ["id", "is_on"],
-                        },
-                    },
-                    "notes": {"type": "string"},
-                },
-                "required": ["index", "timestamp", "pump_states"],
-            },
-        },
-        "notes": {"type": "string"},
-    },
-    "required": ["plan_version", "steps"],
-}
 
 VERTEX_AI_API_KEY = os.getenv("VERTEX_AI_API_KEY")
 if not VERTEX_AI_API_KEY:
@@ -70,3 +29,54 @@ GENAI_CLIENT = genai.Client(
     api_key=VERTEX_AI_API_KEY,
     vertexai=True,
 )
+
+
+DECISION24_LLM_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "plan": {
+            "type": "array",
+            "description": "Ordered collection of 96 steps covering 24 hours",
+            "minItems": 96,
+            "maxItems": 96,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "timestamp": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "End timestamp of the interval in ISO 8601 UTC",
+                    },
+                    "pumps": {
+                        "type": "array",
+                        "description": "Pump statuses for this interval",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "description": "Unique pump identifier",
+                                },
+                                "is_on": {
+                                    "type": "boolean",
+                                    "description": "Whether the pump is currently on",
+                                },
+                                "frequency": {
+                                    "type": "NUMBER",
+                                    "description": "Operating frequency when the pump is on",
+                                },
+                            },
+                            "required": ["id", "is_on"],
+                        },
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Reasoning for pump decisions at this timestamp",
+                    },
+                },
+                "required": ["timestamp", "pumps", "reason"],
+            },
+        }
+    },
+    "required": ["plan"],
+}

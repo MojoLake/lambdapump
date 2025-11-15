@@ -36,7 +36,10 @@ def generate_structured_json(
     response = GENAI_CLIENT.models.generate_content(
         model=model or MODEL_NAME,
         contents=[prompt],
-        generation_config=generation_config,
+        config={
+            "response_mime_type": "application/json",
+            "response_schema": schema,
+        },
     )
 
     raw_text = (response.text or "").strip()

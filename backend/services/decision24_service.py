@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 import logging
 from datetime import datetime, timedelta, timezone
+from typing import Any
 
 from api.schemas import (
     Decision24Request,
@@ -12,13 +13,8 @@ from api.schemas import (
     Decision24Step,
     PumpStatus,
 )
-from config import (
-    DECISION24_INTERVAL_MINUTES,
-)
-from services.forecast_service import (
-    get_electricity_price_forecast,
-    get_l1_flow_forecast,
-)
+from config import DECISION24_INTERVAL_MINUTES, DECISION24_LLM_SCHEMA
+from services.llm_client import generate_structured_json
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +45,12 @@ def compute_decision24(request: Decision24Request) -> Decision24Response:
             )
         )
 
+    structured_json = generate_structured_json(
+        prompt=_build_llm_prompt(start_time, weekday), schema=DECISION24_LLM_SCHEMA
+    )
+
+    logger.info("LLM response: %s", structured_json.payload)
+
     return Decision24Response(
         plan=alternating_steps,
     )
@@ -66,9 +68,14 @@ def _build_timeline(start_time: datetime) -> list[datetime]:
     ]
 
 
-# def _invoke_llm(prompt: str) -> StructuredLLMResult:
-#     try:
-#         return generate_structured_json(prompt=prompt, schema=DECISION24_LLM_SCHEMA)
-#     except Exception as exc:  # noqa: BLE001
-#         logger.exception("Structured LLM call failed")
-#         raise Decision24PlanError("Structured LLM call failed") from exc
+def _build_llm_prompt(start_time: datetime, weekday: str) -> str:
+    return f"""
+    You are a helpful assistant that helps to plan the pump operations for a water tank.
+    The start time is {start_time} and the weekday is {weekday}.
+
+    The pump operations are planned in 15 minute intervals and for the next 24 hours.
+    For each pump, for each 15 minute interval, you need to decide if the pump should be on or off.
+
+    The pumps are identified by their ids.
+    You should also include the reason for your decision at each time.
+    """
