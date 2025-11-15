@@ -1,0 +1,19 @@
+# Cursor Rules
+
+- **Goal**: Keep the codebase small, clean, and easy to understand. Prefer simple, explicit solutions over clever ones.
+
+- **Code quality**
+
+  - Match the existing style and structure of the project.
+  - Write small, focused functions and modules with clear names.
+  - Add comments or short docs where behavior is not obvious from the code.
+
+- **Tests**
+
+  - For every new feature or non-trivial change, **add or update automated tests**.
+  - Do not remove or weaken existing tests without a clear reason.
+  - All tests must pass before considering a change complete.
+
+- **Agents / services**
+  - Keep responsibilities clearly separated between components/agents.
+  - Avoid leaking low-level implementation details across boundaries.
