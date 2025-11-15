@@ -1,5 +1,9 @@
 """Stub orchestration service for the Stage 2 /decision endpoint."""
+
 from __future__ import annotations
+
+import logging
+from config import GENAI_CLIENT, MODEL_NAME
 
 from api.schemas import (
     ConstraintSummary as ApiConstraintSummary,
@@ -14,6 +18,8 @@ from models.domain import PumpState, Schedule, ScheduleStep
 DEFAULT_FREQUENCY = 0.75
 COST_PER_ACTIVE_PUMP = 1.5
 
+logger = logging.getLogger(__name__)
+
 
 def compute_decision(request: DecisionRequest) -> DecisionResponse:
     """Compute a deterministic baseline schedule response."""
@@ -25,7 +31,11 @@ def compute_decision(request: DecisionRequest) -> DecisionResponse:
     )
     predicted_cost = _compute_dummy_cost(schedule)
 
-    explanation = "Using default baseline scheduling; agents not fully enabled yet."
+    explanation = GENAI_CLIENT.models.generate_content(
+        model=MODEL_NAME,
+        contents=f"Explain the decision of the pump scheduler in a human-readable format. For now just say: it makes sense, br. gemini",
+    )
+    logger.info(f"Explanation: {explanation.text}")
     constraint_summary = ApiConstraintSummary(has_violations=False, violations=[])
 
     return DecisionResponse(
@@ -33,7 +43,7 @@ def compute_decision(request: DecisionRequest) -> DecisionResponse:
         predicted_energy_cost=predicted_cost,
         baseline_energy_cost=predicted_cost,
         constraint_summary=constraint_summary,
-        explanation=explanation,
+        explanation=explanation.text,
     )
 
 
@@ -61,7 +71,9 @@ def _compute_dummy_cost(schedule: Schedule) -> float:
     cost = 0.0
     for step in schedule.steps:
         active_pumps = [
-            pump for pump in step.pump_states if pump.is_on and pump.frequency is not None
+            pump
+            for pump in step.pump_states
+            if pump.is_on and pump.frequency is not None
         ]
         cost += COST_PER_ACTIVE_PUMP * sum(pump.frequency for pump in active_pumps)
     return cost
@@ -78,4 +90,3 @@ def _to_response_schedule(schedule: Schedule) -> list[ApiScheduleStep]:
             ApiScheduleStep(time_index=step.time_index, pump_commands=commands)
         )
     return response_steps
-
