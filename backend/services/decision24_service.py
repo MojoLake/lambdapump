@@ -13,15 +13,12 @@ from api.schemas import (
     PumpStatus,
 )
 from config import (
-    DECISION24_DEFAULT_TIMEZONE,
     DECISION24_INTERVAL_MINUTES,
-    DECISION24_DEFAULT_PUMP_IDS,
 )
 from services.forecast_service import (
     get_electricity_price_forecast,
     get_l1_flow_forecast,
 )
-from services.llm_client import StructuredLLMResult, generate_structured_json
 
 logger = logging.getLogger(__name__)
 
@@ -54,45 +51,6 @@ def compute_decision24(request: Decision24Request) -> Decision24Response:
 
     return Decision24Response(
         plan=alternating_steps,
-    )
-
-    # The logic below is kept for the future LLM-powered implementation.
-    flow_forecast = get_l1_flow_forecast(
-        start_time, DECISION24_STEP_COUNT, DECISION24_INTERVAL_MINUTES
-    )
-    price_forecast = get_electricity_price_forecast(
-        start_time, DECISION24_STEP_COUNT, DECISION24_INTERVAL_MINUTES
-    )
-
-    prompt = _build_llm_prompt(
-        start_time=start_time,
-        weekday=weekday,
-        timezone_label=timezone_label,
-        pump_ids=pump_ids,
-        flow_forecast=flow_forecast,
-        price_forecast=price_forecast,
-    )
-    llm_result = _invoke_llm(prompt)
-
-    commands = _validate_llm_plan(llm_result.payload, pump_ids)
-    steps = _to_response_steps(commands, timeline)
-
-    metadata = Decision24Metadata(
-        weekday=weekday,
-        timezone=timezone_label,
-        plan_version=_extract_plan_version(llm_result.payload),
-        pump_ids=pump_ids,
-        token_usage=_to_token_usage(llm_result),
-        flow_forecast_sample=_sample_series(flow_forecast.values),
-        electricity_price_sample=_sample_series(price_forecast.values),
-        notes=llm_result.payload.get("notes"),
-    )
-
-    return Decision24Response(
-        start_time=start_time,
-        interval_minutes=DECISION24_INTERVAL_MINUTES,
-        steps=steps,
-        metadata=metadata,
     )
 
 

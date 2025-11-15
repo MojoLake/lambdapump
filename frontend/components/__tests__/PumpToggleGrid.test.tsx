@@ -7,21 +7,7 @@ import { PumpToggleGrid } from '../PumpToggleGrid';
 
 vi.mock('@/lib/apiClient', () => ({
   fetchDecision24Plan: vi.fn().mockResolvedValue({
-    start_time: '2024-05-01T08:00:00Z',
-    interval_minutes: 15,
-    steps: [],
-    metadata: {
-      weekday: 'mon',
-      timezone: 'UTC+02:00',
-      heuristic_version: 'stub',
-      plan_version: 'stub',
-      pump_ids: [],
-      assumptions: [],
-      token_usage: null,
-      flow_forecast_sample: [],
-      electricity_price_sample: [],
-      notes: null,
-    },
+    plan: [],
   }),
 }));
 
