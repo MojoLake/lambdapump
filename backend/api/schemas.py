@@ -1,7 +1,14 @@
 """Pydantic schemas for API requests and responses."""
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
+
+from config import (
+    DECISION24_DEFAULT_PUMP_IDS,
+    DECISION24_DEFAULT_TIMEZONE,
+    DECISION24_INTERVAL_MINUTES,
+)
 
 
 class HealthResponse(BaseModel):
@@ -91,4 +98,105 @@ class DecisionResponse(BaseModel):
     explanation: str = Field(
         ...,
         description="Human-readable description of how the decision was produced",
+    )
+
+
+WeekdayLiteral = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+class Decision24Request(BaseModel):
+    """Request payload for the /decision24 endpoint."""
+
+    current_time: datetime = Field(
+        ..., description="Plan start timestamp provided in UTC (ISO 8601)."
+    )
+    weekday: WeekdayLiteral = Field(
+        ..., description="Canonical weekday string used for the prompt context."
+    )
+    timezone: str = Field(
+        default=DECISION24_DEFAULT_TIMEZONE,
+        description="Local timezone identifier requested by the caller.",
+    )
+    pump_ids: list[str] = Field(
+        default_factory=lambda: list(DECISION24_DEFAULT_PUMP_IDS),
+        description="Ordered list of pump identifiers to plan for.",
+    )
+
+
+class Decision24TokenUsage(BaseModel):
+    """Token accounting emitted by the structured LLM call."""
+
+    prompt_tokens: int | None = Field(
+        default=None, description="Number of tokens consumed by the prompt."
+    )
+    completion_tokens: int | None = Field(
+        default=None, description="Number of tokens emitted by the model."
+    )
+
+
+class Decision24Metadata(BaseModel):
+    """Metadata describing how the 24h plan was generated."""
+
+    weekday: WeekdayLiteral = Field(
+        ..., description="Weekday applied during normalization."
+    )
+    timezone: str = Field(
+        ..., description="Local timezone reference used for human interpretation."
+    )
+    heuristic_version: str = Field(
+        ..., description="Identifier describing the heuristic/prompt version."
+    )
+    plan_version: str = Field(
+        ..., description="Version string returned by the LLM payload."
+    )
+    pump_ids: list[str] = Field(
+        ..., description="Ordered pump identifiers included in the plan."
+    )
+    assumptions: list[str] = Field(
+        default_factory=list,
+        description="Assumption strings supplied to the LLM prompt.",
+    )
+    token_usage: Decision24TokenUsage | None = Field(
+        default=None, description="Token metrics for the structured output call."
+    )
+    flow_forecast_sample: list[float] = Field(
+        default_factory=list,
+        description="Sampled subset of the flow-rate forecast shared with the model.",
+    )
+    electricity_price_sample: list[float] = Field(
+        default_factory=list,
+        description="Sampled subset of the electricity price forecast.",
+    )
+    notes: str | None = Field(
+        default=None, description="Optional diagnostic notes from the LLM payload."
+    )
+
+
+class Decision24Step(BaseModel):
+    """Single 15-minute interval command set for the 24h plan."""
+
+    timestamp: datetime = Field(
+        ..., description="End timestamp of the interval rendered in UTC."
+    )
+    index: int = Field(..., ge=0, description="Zero-based index relative to start_time.")
+    pump_commands: list[PumpCommand] = Field(
+        ..., description="Commands targeting each pump id."
+    )
+
+
+class Decision24Response(BaseModel):
+    """Response payload for the /decision24 endpoint."""
+
+    start_time: datetime = Field(
+        ..., description="Normalized UTC start time used to build the timeline."
+    )
+    interval_minutes: int = Field(
+        default=DECISION24_INTERVAL_MINUTES,
+        description="Minutes per interval (always 15).",
+    )
+    steps: list[Decision24Step] = Field(
+        ..., description="Ordered collection of 96 steps covering 24 hours."
+    )
+    metadata: Decision24Metadata = Field(
+        ..., description="Additional context about the generated plan."
     )
