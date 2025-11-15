@@ -1,4 +1,5 @@
 """Helper utilities for structured LLM interactions."""
+
 from __future__ import annotations
 
 import json
@@ -54,5 +55,3 @@ def generate_structured_json(
         prompt_token_count=prompt_tokens,
         candidate_token_count=completion_tokens,
     )
-
-

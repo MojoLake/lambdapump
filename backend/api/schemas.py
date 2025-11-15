@@ -1,4 +1,5 @@
 """Pydantic schemas for API requests and responses."""
+
 from datetime import datetime
 from typing import Literal
 
@@ -178,7 +179,9 @@ class Decision24Step(BaseModel):
     timestamp: datetime = Field(
         ..., description="End timestamp of the interval rendered in UTC."
     )
-    index: int = Field(..., ge=0, description="Zero-based index relative to start_time.")
+    index: int = Field(
+        ..., ge=0, description="Zero-based index relative to start_time."
+    )
     pump_commands: list[PumpCommand] = Field(
         ..., description="Commands targeting each pump id."
     )

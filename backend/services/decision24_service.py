@@ -1,4 +1,5 @@
 """Service responsible for the POST /decision24 endpoint."""
+
 from __future__ import annotations
 
 import logging
@@ -245,4 +246,3 @@ def _sample_series(values: Sequence[float], sample_size: int = 4) -> list[float]
 
 
 __all__ = ["Decision24PlanError", "compute_decision24"]
-

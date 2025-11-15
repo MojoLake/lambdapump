@@ -4,6 +4,7 @@ These helpers currently return deterministic data so the service can be
 exercised and unit-tested. They can be replaced with real integrations once
 the upstream data sources are ready without changing the service contract.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -33,5 +34,3 @@ def get_electricity_price_forecast(
     """Return the forecasted electricity price for the next 24 hours."""
     del start_time, interval_minutes  # Placeholder args until real data is wired.
     return ForecastSeries(values=[0.0] * steps, unit="EUR/MWh")
-
-

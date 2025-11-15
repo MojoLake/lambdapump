@@ -1,4 +1,5 @@
 """Unit tests for the decision24 service."""
+
 from datetime import datetime, timezone
 
 import pytest
@@ -73,7 +74,9 @@ def test_compute_decision24_returns_valid_plan(monkeypatch: pytest.MonkeyPatch) 
     assert response.metadata.flow_forecast_sample
 
 
-def test_compute_decision24_rejects_unknown_pump(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_compute_decision24_rejects_unknown_pump(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     request = _request()
 
     monkeypatch.setattr(
@@ -115,5 +118,3 @@ def test_compute_decision24_rejects_incorrect_step_count(
 
     with pytest.raises(Decision24PlanError):
         compute_decision24(request)
-
-

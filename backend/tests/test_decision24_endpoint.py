@@ -1,4 +1,5 @@
 """Integration tests for the /decision24 endpoint."""
+
 from datetime import datetime, timezone
 
 from fastapi.testclient import TestClient
@@ -97,5 +98,3 @@ def test_decision24_endpoint_passes_timezone_override(monkeypatch) -> None:
 
     assert response.status_code == 200
     assert captured["timezone"] == "UTC"
-
-
