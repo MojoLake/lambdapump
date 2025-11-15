@@ -22,7 +22,6 @@ This document describes the third implementation stage: implement the main subâ€
   - Extend tests to cover agent behavior and the full pipeline.
 - **Nonâ€‘Goals**
   - No real ML forecasting, dynamic pricing, or sophisticated buffer logic.
-  - No real safety constraints beyond simple placeholders.
   - No real LLM integration; LLM calls remain stubbed.
 
 ---
