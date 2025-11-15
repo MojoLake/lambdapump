@@ -27,48 +27,6 @@
         }
       }
     },
-    "/decision": {
-      "post": {
-        "tags": [
-          "Decision"
-        ],
-        "summary": "Compute deterministic schedule",
-        "description": "Return a stubbed schedule by delegating to the orchestration service.",
-        "operationId": "post_decision_decision_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DecisionRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DecisionResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/decision24": {
       "post": {
         "tags": [
@@ -114,94 +72,6 @@
   },
   "components": {
     "schemas": {
-      "ConstraintSummary": {
-        "properties": {
-          "has_violations": {
-            "type": "boolean",
-            "title": "Has Violations",
-            "description": "Indicates whether any constraints were violated",
-            "default": false
-          },
-          "violations": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Violations",
-            "description": "Detailed messages for each violation"
-          }
-        },
-        "type": "object",
-        "title": "ConstraintSummary",
-        "description": "Summary of constraint violations, if any."
-      },
-      "Decision24Metadata": {
-        "properties": {
-          "weekday": {
-            "type": "string",
-            "enum": [
-              "mon",
-              "tue",
-              "wed",
-              "thu",
-              "fri",
-              "sat",
-              "sun"
-            ],
-            "title": "Weekday",
-            "description": "Weekday applied during normalization."
-          },
-          "timezone": {
-            "type": "string",
-            "title": "Timezone",
-            "description": "Local timezone reference used for human interpretation."
-          },
-          "pump_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Pump Ids",
-            "description": "Ordered pump identifiers included in the plan."
-          },
-          "flow_forecast_sample": {
-            "items": {
-              "type": "number"
-            },
-            "type": "array",
-            "title": "Flow Forecast Sample",
-            "description": "Sampled subset of the flow-rate forecast shared with the model."
-          },
-          "electricity_price_sample": {
-            "items": {
-              "type": "number"
-            },
-            "type": "array",
-            "title": "Electricity Price Sample",
-            "description": "Sampled subset of the electricity price forecast."
-          },
-          "notes": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notes",
-            "description": "Optional diagnostic notes from the LLM payload."
-          }
-        },
-        "type": "object",
-        "required": [
-          "weekday",
-          "timezone",
-          "pump_ids"
-        ],
-        "title": "Decision24Metadata",
-        "description": "Metadata describing how the 24h plan was generated."
-      },
       "Decision24Request": {
         "properties": {
           "current_time": {
@@ -224,61 +94,38 @@
             "title": "Weekday",
             "description": "Canonical weekday string used for the prompt context."
           },
-          "timezone": {
-            "type": "string",
-            "title": "Timezone",
-            "description": "Local timezone identifier requested by the caller.",
-            "default": "UTC+02:00"
-          },
-          "pump_ids": {
+          "pumps": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/PumpStatus"
             },
             "type": "array",
-            "title": "Pump Ids",
-            "description": "Ordered list of pump identifiers to plan for."
+            "title": "Pumps",
+            "description": "Ordered list of pump statuses to plan for."
           }
         },
         "type": "object",
         "required": [
           "current_time",
-          "weekday"
+          "weekday",
+          "pumps"
         ],
         "title": "Decision24Request",
         "description": "Request payload for the /decision24 endpoint."
       },
       "Decision24Response": {
         "properties": {
-          "start_time": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Start Time",
-            "description": "Normalized UTC start time used to build the timeline."
-          },
-          "interval_minutes": {
-            "type": "integer",
-            "title": "Interval Minutes",
-            "description": "Minutes per interval (always 15).",
-            "default": 15
-          },
-          "steps": {
+          "plan": {
             "items": {
               "$ref": "#/components/schemas/Decision24Step"
             },
             "type": "array",
-            "title": "Steps",
+            "title": "Plan",
             "description": "Ordered collection of 96 steps covering 24 hours."
-          },
-          "metadata": {
-            "$ref": "#/components/schemas/Decision24Metadata",
-            "description": "Additional context about the generated plan."
           }
         },
         "type": "object",
         "required": [
-          "start_time",
-          "steps",
-          "metadata"
+          "plan"
         ],
         "title": "Decision24Response",
         "description": "Response payload for the /decision24 endpoint."
@@ -291,128 +138,28 @@
             "title": "Timestamp",
             "description": "End timestamp of the interval rendered in UTC."
           },
-          "index": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Index",
-            "description": "Zero-based index relative to start_time."
-          },
-          "pump_commands": {
+          "pumps": {
             "items": {
-              "$ref": "#/components/schemas/PumpCommand"
+              "$ref": "#/components/schemas/PumpStatus"
             },
             "type": "array",
-            "title": "Pump Commands",
-            "description": "Commands targeting each pump id."
+            "title": "Pumps",
+            "description": "Pump statuses for the interval."
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "Reason for the pump statuses."
           }
         },
         "type": "object",
         "required": [
           "timestamp",
-          "index",
-          "pump_commands"
+          "pumps",
+          "reason"
         ],
         "title": "Decision24Step",
-        "description": "Single 15-minute interval command set for the 24h plan."
-      },
-      "DecisionRequest": {
-        "properties": {
-          "current_time_index": {
-            "type": "integer",
-            "title": "Current Time Index",
-            "description": "Current discrete time index"
-          },
-          "current_L1": {
-            "type": "number",
-            "title": "Current L1",
-            "description": "Current L1 measurement"
-          },
-          "current_volume": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Current Volume",
-            "description": "Optional current tunnel volume reading"
-          },
-          "pump_statuses": {
-            "items": {
-              "$ref": "#/components/schemas/PumpStatus"
-            },
-            "type": "array",
-            "title": "Pump Statuses",
-            "description": "State of each pump at the current timestep"
-          },
-          "planning_horizon_steps": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
-            "title": "Planning Horizon Steps",
-            "description": "Number of future steps to schedule"
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "baseline_only",
-              "with_llm"
-            ],
-            "title": "Mode",
-            "description": "Controls whether LLM agents participate (stubbed)"
-          }
-        },
-        "type": "object",
-        "required": [
-          "current_time_index",
-          "current_L1",
-          "pump_statuses",
-          "planning_horizon_steps",
-          "mode"
-        ],
-        "title": "DecisionRequest",
-        "description": "Request payload for the /decision endpoint."
-      },
-      "DecisionResponse": {
-        "properties": {
-          "schedule": {
-            "items": {
-              "$ref": "#/components/schemas/ScheduleStep"
-            },
-            "type": "array",
-            "title": "Schedule",
-            "description": "Future pump commands over the requested horizon"
-          },
-          "predicted_energy_cost": {
-            "type": "number",
-            "title": "Predicted Energy Cost",
-            "description": "Estimated energy cost for the planned schedule"
-          },
-          "baseline_energy_cost": {
-            "type": "number",
-            "title": "Baseline Energy Cost",
-            "description": "Reference energy cost for the baseline schedule"
-          },
-          "constraint_summary": {
-            "$ref": "#/components/schemas/ConstraintSummary",
-            "description": "Summary of constraint violations encountered"
-          },
-          "explanation": {
-            "type": "string",
-            "title": "Explanation",
-            "description": "Human-readable description of how the decision was produced"
-          }
-        },
-        "type": "object",
-        "required": [
-          "schedule",
-          "predicted_energy_cost",
-          "baseline_energy_cost",
-          "explanation"
-        ],
-        "title": "DecisionResponse",
-        "description": "Response payload returning a deterministic baseline decision."
+        "description": "Single 15-minute interval pump statuses for the 24h plan."
       },
       "HTTPValidationError": {
         "properties": {
@@ -455,39 +202,6 @@
         "title": "HealthResponse",
         "description": "Response payload for the healthcheck endpoint."
       },
-      "PumpCommand": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id",
-            "description": "Unique pump identifier"
-          },
-          "is_on": {
-            "type": "boolean",
-            "title": "Is On",
-            "description": "Whether the pump should be on for the step"
-          },
-          "frequency": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Frequency",
-            "description": "Optional operating frequency to apply when the pump is on"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "is_on"
-        ],
-        "title": "PumpCommand",
-        "description": "Command emitted for a pump in a schedule step."
-      },
       "PumpStatus": {
         "properties": {
           "id": {
@@ -520,30 +234,6 @@
         ],
         "title": "PumpStatus",
         "description": "State of an incoming pump from the decision request."
-      },
-      "ScheduleStep": {
-        "properties": {
-          "time_index": {
-            "type": "integer",
-            "title": "Time Index",
-            "description": "Discrete time index for the step"
-          },
-          "pump_commands": {
-            "items": {
-              "$ref": "#/components/schemas/PumpCommand"
-            },
-            "type": "array",
-            "title": "Pump Commands",
-            "description": "Commands for all pumps at this step"
-          }
-        },
-        "type": "object",
-        "required": [
-          "time_index",
-          "pump_commands"
-        ],
-        "title": "ScheduleStep",
-        "description": "Single step in the orchestration schedule."
       },
       "ValidationError": {
         "properties": {

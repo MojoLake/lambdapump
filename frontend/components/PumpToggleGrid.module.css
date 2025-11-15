@@ -156,3 +156,133 @@
   color: var(--color-accent-strong);
 }
 
+/* Simulation controls */
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: calc(var(--radius-md) / 1.4);
+  background: rgba(15, 23, 42, 0.02);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  flex-wrap: wrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  .controls {
+    background: rgba(148, 163, 184, 0.05);
+    border-color: rgba(148, 163, 184, 0.15);
+  }
+}
+
+.controlButtons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.controlButton {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: var(--color-surface);
+  border-radius: calc(var(--radius-md) / 1.6);
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.controlButton:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: rgba(37, 99, 235, 0.05);
+  transform: translateY(-1px);
+}
+
+.controlButton:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.controlButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.controlButton:focus-visible {
+  outline: 2px solid rgba(37, 99, 235, 0.4);
+  outline-offset: 2px;
+}
+
+.stepInfo {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+
+.stepNumber {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.stepTimestamp {
+  color: var(--color-muted);
+  font-family: monospace;
+}
+
+.stepStatus {
+  padding: var(--space-1) var(--space-3);
+  border-radius: calc(var(--radius-md) / 2);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stepStatus[data-status='playing'] {
+  background: rgba(34, 197, 94, 0.15);
+  color: rgb(21, 128, 61);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.stepStatus[data-status='paused'] {
+  background: rgba(234, 179, 8, 0.15);
+  color: rgb(161, 98, 7);
+  border: 1px solid rgba(234, 179, 8, 0.3);
+}
+
+.stepStatus[data-status='stopped'] {
+  background: rgba(148, 163, 184, 0.15);
+  color: rgb(71, 85, 105);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  .stepStatus[data-status='playing'] {
+    background: rgba(34, 197, 94, 0.2);
+    color: rgb(134, 239, 172);
+  }
+
+  .stepStatus[data-status='paused'] {
+    background: rgba(234, 179, 8, 0.2);
+    color: rgb(253, 224, 71);
+  }
+
+  .stepStatus[data-status='stopped'] {
+    background: rgba(148, 163, 184, 0.2);
+    color: rgb(203, 213, 225);
+  }
+}
+
+/* Disabled pump buttons during simulation */
+.pump:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pump:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+

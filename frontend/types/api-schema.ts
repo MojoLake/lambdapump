@@ -24,26 +24,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Compute deterministic schedule
-         * @description Return a stubbed schedule by delegating to the orchestration service.
-         */
-        post: operations["post_decision_decision_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/decision24": {
         parameters: {
             query?: never;
@@ -69,60 +49,6 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * ConstraintSummary
-         * @description Summary of constraint violations, if any.
-         */
-        ConstraintSummary: {
-            /**
-             * Has Violations
-             * @description Indicates whether any constraints were violated
-             * @default false
-             */
-            has_violations: boolean;
-            /**
-             * Violations
-             * @description Detailed messages for each violation
-             */
-            violations?: string[];
-        };
-        /**
-         * Decision24Metadata
-         * @description Metadata describing how the 24h plan was generated.
-         */
-        Decision24Metadata: {
-            /**
-             * Weekday
-             * @description Weekday applied during normalization.
-             * @enum {string}
-             */
-            weekday: "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
-            /**
-             * Timezone
-             * @description Local timezone reference used for human interpretation.
-             */
-            timezone: string;
-            /**
-             * Pump Ids
-             * @description Ordered pump identifiers included in the plan.
-             */
-            pump_ids: string[];
-            /**
-             * Flow Forecast Sample
-             * @description Sampled subset of the flow-rate forecast shared with the model.
-             */
-            flow_forecast_sample?: number[];
-            /**
-             * Electricity Price Sample
-             * @description Sampled subset of the electricity price forecast.
-             */
-            electricity_price_sample?: number[];
-            /**
-             * Notes
-             * @description Optional diagnostic notes from the LLM payload.
-             */
-            notes?: string | null;
-        };
-        /**
          * Decision24Request
          * @description Request payload for the /decision24 endpoint.
          */
@@ -140,16 +66,10 @@ export interface components {
              */
             weekday: "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
             /**
-             * Timezone
-             * @description Local timezone identifier requested by the caller.
-             * @default UTC+02:00
+             * Pumps
+             * @description Ordered list of pump statuses to plan for.
              */
-            timezone: string;
-            /**
-             * Pump Ids
-             * @description Ordered list of pump identifiers to plan for.
-             */
-            pump_ids?: string[];
+            pumps: components["schemas"]["PumpStatus"][];
         };
         /**
          * Decision24Response
@@ -157,28 +77,14 @@ export interface components {
          */
         Decision24Response: {
             /**
-             * Start Time
-             * Format: date-time
-             * @description Normalized UTC start time used to build the timeline.
-             */
-            start_time: string;
-            /**
-             * Interval Minutes
-             * @description Minutes per interval (always 15).
-             * @default 15
-             */
-            interval_minutes: number;
-            /**
-             * Steps
+             * Plan
              * @description Ordered collection of 96 steps covering 24 hours.
              */
-            steps: components["schemas"]["Decision24Step"][];
-            /** @description Additional context about the generated plan. */
-            metadata: components["schemas"]["Decision24Metadata"];
+            plan: components["schemas"]["Decision24Step"][];
         };
         /**
          * Decision24Step
-         * @description Single 15-minute interval command set for the 24h plan.
+         * @description Single 15-minute interval pump statuses for the 24h plan.
          */
         Decision24Step: {
             /**
@@ -188,80 +94,15 @@ export interface components {
              */
             timestamp: string;
             /**
-             * Index
-             * @description Zero-based index relative to start_time.
+             * Pumps
+             * @description Pump statuses for the interval.
              */
-            index: number;
+            pumps: components["schemas"]["PumpStatus"][];
             /**
-             * Pump Commands
-             * @description Commands targeting each pump id.
+             * Reason
+             * @description Reason for the pump statuses.
              */
-            pump_commands: components["schemas"]["PumpCommand"][];
-        };
-        /**
-         * DecisionRequest
-         * @description Request payload for the /decision endpoint.
-         */
-        DecisionRequest: {
-            /**
-             * Current Time Index
-             * @description Current discrete time index
-             */
-            current_time_index: number;
-            /**
-             * Current L1
-             * @description Current L1 measurement
-             */
-            current_L1: number;
-            /**
-             * Current Volume
-             * @description Optional current tunnel volume reading
-             */
-            current_volume?: number | null;
-            /**
-             * Pump Statuses
-             * @description State of each pump at the current timestep
-             */
-            pump_statuses: components["schemas"]["PumpStatus"][];
-            /**
-             * Planning Horizon Steps
-             * @description Number of future steps to schedule
-             */
-            planning_horizon_steps: number;
-            /**
-             * Mode
-             * @description Controls whether LLM agents participate (stubbed)
-             * @enum {string}
-             */
-            mode: "baseline_only" | "with_llm";
-        };
-        /**
-         * DecisionResponse
-         * @description Response payload returning a deterministic baseline decision.
-         */
-        DecisionResponse: {
-            /**
-             * Schedule
-             * @description Future pump commands over the requested horizon
-             */
-            schedule: components["schemas"]["ScheduleStep"][];
-            /**
-             * Predicted Energy Cost
-             * @description Estimated energy cost for the planned schedule
-             */
-            predicted_energy_cost: number;
-            /**
-             * Baseline Energy Cost
-             * @description Reference energy cost for the baseline schedule
-             */
-            baseline_energy_cost: number;
-            /** @description Summary of constraint violations encountered */
-            constraint_summary?: components["schemas"]["ConstraintSummary"];
-            /**
-             * Explanation
-             * @description Human-readable description of how the decision was produced
-             */
-            explanation: string;
+            reason: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -292,27 +133,6 @@ export interface components {
             detail: string;
         };
         /**
-         * PumpCommand
-         * @description Command emitted for a pump in a schedule step.
-         */
-        PumpCommand: {
-            /**
-             * Id
-             * @description Unique pump identifier
-             */
-            id: string;
-            /**
-             * Is On
-             * @description Whether the pump should be on for the step
-             */
-            is_on: boolean;
-            /**
-             * Frequency
-             * @description Optional operating frequency to apply when the pump is on
-             */
-            frequency?: number | null;
-        };
-        /**
          * PumpStatus
          * @description State of an incoming pump from the decision request.
          */
@@ -332,22 +152,6 @@ export interface components {
              * @description Optional operating frequency when the pump is on
              */
             frequency?: number | null;
-        };
-        /**
-         * ScheduleStep
-         * @description Single step in the orchestration schedule.
-         */
-        ScheduleStep: {
-            /**
-             * Time Index
-             * @description Discrete time index for the step
-             */
-            time_index: number;
-            /**
-             * Pump Commands
-             * @description Commands for all pumps at this step
-             */
-            pump_commands: components["schemas"]["PumpCommand"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -383,39 +187,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
-                };
-            };
-        };
-    };
-    post_decision_decision_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DecisionRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DecisionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

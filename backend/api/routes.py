@@ -5,13 +5,10 @@ from fastapi import APIRouter, HTTPException
 from api.schemas import (
     Decision24Request,
     Decision24Response,
-    DecisionRequest,
-    DecisionResponse,
     HealthResponse,
 )
 from config import APP_VERSION, HEALTH_DETAIL
 from services.decision24_service import Decision24PlanError, compute_decision24
-from services.orchestration_service import compute_decision
 
 router = APIRouter()
 
@@ -22,17 +19,6 @@ router = APIRouter()
 def get_health() -> HealthResponse:
     """Return the static health payload used for smoke tests."""
     return HealthResponse(version=APP_VERSION, detail=HEALTH_DETAIL)
-
-
-@router.post(
-    "/decision",
-    response_model=DecisionResponse,
-    tags=["Decision"],
-    summary="Compute deterministic schedule",
-)
-def post_decision(request: DecisionRequest) -> DecisionResponse:
-    """Return a stubbed schedule by delegating to the orchestration service."""
-    return compute_decision(request)
 
 
 @router.post(
