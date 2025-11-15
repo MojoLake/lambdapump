@@ -1,0 +1,39 @@
+{
+  "name": "gobobarrel-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stage 1 Next.js scaffold for the GoboBarrel project.",
+  "engines": {
+    "node": ">=20 <21"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "api:schema": "cd .. && uv run --project backend python backend/scripts/export_openapi.py --output frontend/types/openapi.json",
+    "api:types": "npm run api:schema --silent && openapi-typescript types/openapi.json --output types/api-schema.ts"
+  },
+  "dependencies": {
+    "next": "16.0.3",
+    "openapi-fetch": "^0.15.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.0.3",
+    "jsdom": "^24.1.3",
+    "openapi-typescript": "^7.10.1",
+    "typescript": "^5",
+    "vitest": "^2.1.5"
+  }
+}
