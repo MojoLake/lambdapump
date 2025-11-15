@@ -29,14 +29,6 @@ export default function ZeusPage() {
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden p-4 md:p-8">
       {/* background glows */}
-      <Image
-        src="/gloomy-tunner-vector.svg"
-        alt="Gloomy waterpipe"
-        fill
-        className="object-cover"
-        style={{ zIndex: -20 }}
-        priority
-      />
       <div className="pointer-events-none absolute inset-0" style={{ zIndex: -10 }}>
         <div className="absolute -top-32 -left-24 h-72 w-72 rounded-full bg-sky-500/30 blur-3xl" />
         <div className="absolute top-1/2 -right-24 h-80 w-80 rounded-full bg-indigo-600/25 blur-3xl" />
