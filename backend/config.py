@@ -34,19 +34,14 @@ GENAI_CLIENT = genai.Client(
 DECISION24_LLM_SCHEMA = {
     "type": "object",
     "properties": {
-        "plan": {
+        "intervals": {
             "type": "array",
-            "description": "Ordered collection of 96 steps covering 24 hours",
-            "minItems": 96,
-            "maxItems": 96,
+            "description": "4 intervals covering 1 hour (15 min each)",
+            "minItems": 4,
+            "maxItems": 4,
             "items": {
                 "type": "object",
                 "properties": {
-                    "timestamp": {
-                        "type": "string",
-                        "format": "date-time",
-                        "description": "End timestamp of the interval in ISO 8601 UTC",
-                    },
                     "pumps": {
                         "type": "array",
                         "description": "Pump statuses for this interval",
@@ -61,22 +56,18 @@ DECISION24_LLM_SCHEMA = {
                                     "type": "boolean",
                                     "description": "Whether the pump is currently on",
                                 },
-                                "frequency": {
-                                    "type": "NUMBER",
-                                    "description": "Operating frequency when the pump is on",
-                                },
                             },
                             "required": ["id", "is_on"],
                         },
                     },
                     "reason": {
                         "type": "string",
-                        "description": "Reasoning for pump decisions at this timestamp",
+                        "description": "Reasoning for pump decisions at this interval",
                     },
                 },
-                "required": ["timestamp", "pumps", "reason"],
+                "required": ["pumps", "reason"],
             },
         }
     },
-    "required": ["plan"],
+    "required": ["intervals"],
 }
