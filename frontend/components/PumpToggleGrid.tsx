@@ -1,16 +1,57 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+import { fetchDecision24Plan, type Decision24RequestBody } from '@/lib/apiClient';
+
 import styles from './PumpToggleGrid.module.css';
 
 const pumpLabels = Array.from({ length: 8 }, (_, index) => `Pump ${index + 1}`);
+const DEFAULT_DECISION24_TIMEZONE: Decision24RequestBody['timezone'] = 'UTC+02:00';
+const WEEKDAY_CODES: readonly Decision24RequestBody['weekday'][] = [
+  'sun',
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat',
+] as const;
 
 export function PumpToggleGrid() {
   const [pumpStates, setPumpStates] = useState<boolean[]>(() => pumpLabels.map(() => false));
+  const hasFetchedPlanRef = useRef(false);
 
   const togglePump = (index: number) => {
     setPumpStates((prev) => prev.map((isOn, idx) => (idx === index ? !isOn : isOn)));
   };
+
+  useEffect(() => {
+    if (hasFetchedPlanRef.current) {
+      return;
+    }
+
+    hasFetchedPlanRef.current = true;
+
+    const fetchPlan = async () => {
+      const now = new Date();
+      const weekday = WEEKDAY_CODES[now.getUTCDay()] ?? 'mon';
+      const payload: Decision24RequestBody = {
+        current_time: now.toISOString(),
+        weekday,
+        timezone: DEFAULT_DECISION24_TIMEZONE,
+      };
+
+      try {
+        const plan = await fetchDecision24Plan(payload);
+        console.log('[ui] Received Decision24 plan response', plan);
+      } catch (error) {
+        console.error('[ui] Decision24 plan request failed', error);
+      }
+    };
+
+    void fetchPlan();
+  }, []);
 
   return (
     <section className={styles.panel} aria-label="Manual pump overrides">

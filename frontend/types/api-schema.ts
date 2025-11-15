@@ -102,27 +102,10 @@ export interface components {
              */
             timezone: string;
             /**
-             * Heuristic Version
-             * @description Identifier describing the heuristic/prompt version.
-             */
-            heuristic_version: string;
-            /**
-             * Plan Version
-             * @description Version string returned by the LLM payload.
-             */
-            plan_version: string;
-            /**
              * Pump Ids
              * @description Ordered pump identifiers included in the plan.
              */
             pump_ids: string[];
-            /**
-             * Assumptions
-             * @description Assumption strings supplied to the LLM prompt.
-             */
-            assumptions?: string[];
-            /** @description Token metrics for the structured output call. */
-            token_usage?: components["schemas"]["Decision24TokenUsage"] | null;
             /**
              * Flow Forecast Sample
              * @description Sampled subset of the flow-rate forecast shared with the model.
@@ -214,22 +197,6 @@ export interface components {
              * @description Commands targeting each pump id.
              */
             pump_commands: components["schemas"]["PumpCommand"][];
-        };
-        /**
-         * Decision24TokenUsage
-         * @description Token accounting emitted by the structured LLM call.
-         */
-        Decision24TokenUsage: {
-            /**
-             * Prompt Tokens
-             * @description Number of tokens consumed by the prompt.
-             */
-            prompt_tokens?: number | null;
-            /**
-             * Completion Tokens
-             * @description Number of tokens emitted by the model.
-             */
-            completion_tokens?: number | null;
         };
         /**
          * DecisionRequest

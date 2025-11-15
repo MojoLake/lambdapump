@@ -144,21 +144,8 @@ class Decision24Metadata(BaseModel):
     timezone: str = Field(
         ..., description="Local timezone reference used for human interpretation."
     )
-    heuristic_version: str = Field(
-        ..., description="Identifier describing the heuristic/prompt version."
-    )
-    plan_version: str = Field(
-        ..., description="Version string returned by the LLM payload."
-    )
     pump_ids: list[str] = Field(
         ..., description="Ordered pump identifiers included in the plan."
-    )
-    assumptions: list[str] = Field(
-        default_factory=list,
-        description="Assumption strings supplied to the LLM prompt.",
-    )
-    token_usage: Decision24TokenUsage | None = Field(
-        default=None, description="Token metrics for the structured output call."
     )
     flow_forecast_sample: list[float] = Field(
         default_factory=list,

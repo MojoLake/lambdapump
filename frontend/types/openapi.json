@@ -156,16 +156,6 @@
             "title": "Timezone",
             "description": "Local timezone reference used for human interpretation."
           },
-          "heuristic_version": {
-            "type": "string",
-            "title": "Heuristic Version",
-            "description": "Identifier describing the heuristic/prompt version."
-          },
-          "plan_version": {
-            "type": "string",
-            "title": "Plan Version",
-            "description": "Version string returned by the LLM payload."
-          },
           "pump_ids": {
             "items": {
               "type": "string"
@@ -173,25 +163,6 @@
             "type": "array",
             "title": "Pump Ids",
             "description": "Ordered pump identifiers included in the plan."
-          },
-          "assumptions": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Assumptions",
-            "description": "Assumption strings supplied to the LLM prompt."
-          },
-          "token_usage": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Decision24TokenUsage"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Token metrics for the structured output call."
           },
           "flow_forecast_sample": {
             "items": {
@@ -226,8 +197,6 @@
         "required": [
           "weekday",
           "timezone",
-          "heuristic_version",
-          "plan_version",
           "pump_ids"
         ],
         "title": "Decision24Metadata",
@@ -345,37 +314,6 @@
         ],
         "title": "Decision24Step",
         "description": "Single 15-minute interval command set for the 24h plan."
-      },
-      "Decision24TokenUsage": {
-        "properties": {
-          "prompt_tokens": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Prompt Tokens",
-            "description": "Number of tokens consumed by the prompt."
-          },
-          "completion_tokens": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Completion Tokens",
-            "description": "Number of tokens emitted by the model."
-          }
-        },
-        "type": "object",
-        "title": "Decision24TokenUsage",
-        "description": "Token accounting emitted by the structured LLM call."
       },
       "DecisionRequest": {
         "properties": {

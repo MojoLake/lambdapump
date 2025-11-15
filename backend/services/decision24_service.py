@@ -47,6 +47,36 @@ def compute_decision24(request: Decision24Request) -> Decision24Response:
     weekday = request.weekday
 
     timeline = _build_timeline(start_time)
+
+    alternating_steps = []
+    for index, timestamp in enumerate(timeline):
+        pump_commands = [
+            PumpCommand(id=pump_id, is_on=pump_index % 2 == 0, frequency=None)
+            for pump_index, pump_id in enumerate(pump_ids)
+        ]
+        alternating_steps.append(
+            Decision24Step(
+                timestamp=timestamp, index=index, pump_commands=pump_commands
+            )
+        )
+
+    stub_metadata = Decision24Metadata(
+        weekday=weekday,
+        timezone=timezone_label,
+        pump_ids=pump_ids,
+        flow_forecast_sample=[],
+        electricity_price_sample=[],
+        notes="Temporary stub plan: alternating pumps for entire horizon.",
+    )
+
+    return Decision24Response(
+        start_time=start_time,
+        interval_minutes=DECISION24_INTERVAL_MINUTES,
+        steps=alternating_steps,
+        metadata=stub_metadata,
+    )
+
+    # The logic below is kept for the future LLM-powered implementation.
     flow_forecast = get_l1_flow_forecast(
         start_time, DECISION24_STEP_COUNT, DECISION24_INTERVAL_MINUTES
     )
@@ -70,10 +100,8 @@ def compute_decision24(request: Decision24Request) -> Decision24Response:
     metadata = Decision24Metadata(
         weekday=weekday,
         timezone=timezone_label,
-        heuristic_version=DECISION24_HEURISTIC_VERSION,
         plan_version=_extract_plan_version(llm_result.payload),
         pump_ids=pump_ids,
-        assumptions=list(DECISION24_ASSUMPTIONS),
         token_usage=_to_token_usage(llm_result),
         flow_forecast_sample=_sample_series(flow_forecast.values),
         electricity_price_sample=_sample_series(price_forecast.values),

@@ -1,6 +1,35 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { afterEach, vi } from 'vitest';
+
+import { fetchDecision24Plan } from '@/lib/apiClient';
 import { PumpToggleGrid } from '../PumpToggleGrid';
+
+vi.mock('@/lib/apiClient', () => ({
+  fetchDecision24Plan: vi.fn().mockResolvedValue({
+    start_time: '2024-05-01T08:00:00Z',
+    interval_minutes: 15,
+    steps: [],
+    metadata: {
+      weekday: 'mon',
+      timezone: 'UTC+02:00',
+      heuristic_version: 'stub',
+      plan_version: 'stub',
+      pump_ids: [],
+      assumptions: [],
+      token_usage: null,
+      flow_forecast_sample: [],
+      electricity_price_sample: [],
+      notes: null,
+    },
+  }),
+}));
+
+const mockFetchDecision24Plan = vi.mocked(fetchDecision24Plan);
+
+afterEach(() => {
+  vi.clearAllMocks();
+});
 
 describe('PumpToggleGrid', () => {
   it('shows eight pumps that start off', () => {
@@ -29,5 +58,13 @@ describe('PumpToggleGrid', () => {
     expect(pumpOne).toHaveAttribute('aria-pressed', 'true');
     expect(pumpOne).toHaveTextContent(/on/i);
     expect(pumpTwo).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('requests the decision24 plan when mounted', async () => {
+    render(<PumpToggleGrid />);
+
+    await waitFor(() => {
+      expect(mockFetchDecision24Plan).toHaveBeenCalledTimes(1);
+    });
   });
 });
