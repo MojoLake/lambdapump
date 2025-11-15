@@ -41,7 +41,7 @@ const extractErrorMessage = (error: unknown): string => {
   return 'Request failed';
 };
 
-const unwrap = <T,>({ data, error }: Result<T>): T => {
+const unwrap = <T>({ data, error }: Result<T>): T => {
   if (error) {
     throw new Error(extractErrorMessage(error));
   }
@@ -64,7 +64,7 @@ export async function fetchHealth(): Promise<HealthResponse> {
 }
 
 export async function fetchDecision24Plan(
-  body: Decision24RequestBody,
+  body: Decision24RequestBody
 ): Promise<Decision24ResponseBody> {
   const response = await client.POST('/decision24', {
     body,
@@ -76,4 +76,3 @@ export async function fetchDecision24Plan(
 
   return unwrap({ data: response.data, error: response.error });
 }
-

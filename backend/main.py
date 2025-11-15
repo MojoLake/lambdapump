@@ -11,6 +11,8 @@ from config import APP_NAME, APP_VERSION
 origins = [
     "http://localhost:3000",
     "https://localhost:3000",
+    "http://206.189.53.159:3000",
+    "https://206.189.53.159:3000",
 ]
 
 app = FastAPI(title=APP_NAME, version=APP_VERSION)
