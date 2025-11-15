@@ -11,7 +11,6 @@ import {
 import styles from './PumpToggleGrid.module.css';
 
 const pumpLabels = Array.from({ length: 8 }, (_, index) => `Pump ${index + 1}`);
-const DEFAULT_DECISION24_TIMEZONE: Decision24RequestBody['timezone'] = 'UTC+02:00';
 const WEEKDAY_CODES: readonly Decision24RequestBody['weekday'][] = [
   'sun',
   'mon',
@@ -35,15 +34,15 @@ export function PumpToggleGrid() {
 
   // Update pump states based on a specific step from the plan
   const updatePumpStatesFromStep = (stepIndex: number) => {
-    if (!planData || !planData.steps[stepIndex]) {
+    if (!planData || !planData.plan[stepIndex]) {
       return;
     }
 
-    const step = planData.steps[stepIndex];
+    const step = planData.plan[stepIndex];
     const newStates = pumpLabels.map((label, idx) => {
       // Map pump label to pump ID (e.g., "Pump 1" -> "pump_1")
       const pumpId = `pump_${idx + 1}`;
-      const command = step.pump_commands.find((cmd) => cmd.id === pumpId);
+      const command = step.pumps.find((cmd) => cmd.id === pumpId);
       return command?.is_on ?? false;
     });
 
@@ -52,7 +51,7 @@ export function PumpToggleGrid() {
 
   // Control handlers
   const handlePlay = () => {
-    if (planData && currentStepIndex < planData.steps.length) {
+    if (planData && currentStepIndex < planData.plan.length) {
       setIsPlaying(true);
     }
   };
@@ -83,7 +82,11 @@ export function PumpToggleGrid() {
       const payload: Decision24RequestBody = {
         current_time: now.toISOString(),
         weekday,
-        timezone: DEFAULT_DECISION24_TIMEZONE,
+        pumps: pumpLabels.map((_, idx) => ({
+          id: `pump_${idx + 1}`,
+          is_on: false,
+          frequency: null,
+        })),
       };
 
       try {
@@ -91,11 +94,11 @@ export function PumpToggleGrid() {
         console.log('[ui] Received Decision24 plan response', plan);
         setPlanData(plan);
         // Initialize pump states from first step
-        if (plan.steps.length > 0) {
-          const firstStep = plan.steps[0];
+        if (plan.plan.length > 0) {
+          const firstStep = plan.plan[0];
           const initialStates = pumpLabels.map((label, idx) => {
             const pumpId = `pump_${idx + 1}`;
-            const command = firstStep.pump_commands.find((cmd) => cmd.id === pumpId);
+            const command = firstStep.pumps.find((cmd) => cmd.id === pumpId);
             return command?.is_on ?? false;
           });
           setPumpStates(initialStates);
@@ -119,16 +122,16 @@ export function PumpToggleGrid() {
         const nextIndex = prevIndex + 1;
 
         // Stop at the end of the plan
-        if (nextIndex >= planData.steps.length) {
+        if (nextIndex >= planData.plan.length) {
           setIsPlaying(false);
           return prevIndex;
         }
 
         // Update pump states for the next step
-        const step = planData.steps[nextIndex];
+        const step = planData.plan[nextIndex];
         const newStates = pumpLabels.map((label, idx) => {
           const pumpId = `pump_${idx + 1}`;
-          const command = step.pump_commands.find((cmd) => cmd.id === pumpId);
+          const command = step.pumps.find((cmd) => cmd.id === pumpId);
           return command?.is_on ?? false;
         });
         setPumpStates(newStates);
@@ -142,8 +145,8 @@ export function PumpToggleGrid() {
 
   // Derived state for UI
   const isPlanLoaded = planData !== null;
-  const isAtEnd = isPlanLoaded && currentStepIndex >= planData.steps.length - 1;
-  const currentStep = isPlanLoaded ? planData.steps[currentStepIndex] : null;
+  const isAtEnd = isPlanLoaded && currentStepIndex >= planData.plan.length - 1;
+  const currentStep = isPlanLoaded ? planData.plan[currentStepIndex] : null;
   const simulationStatus = isPlaying ? 'Playing' : isAtEnd ? 'Stopped' : 'Paused';
 
   return (
@@ -200,7 +203,7 @@ export function PumpToggleGrid() {
 
           <div className={styles.stepInfo}>
             <div className={styles.stepNumber}>
-              Step {currentStepIndex + 1} of {planData.steps.length}
+              Step {currentStepIndex + 1} of {planData.plan.length}
             </div>
             {currentStep && (
               <div className={styles.stepTimestamp}>

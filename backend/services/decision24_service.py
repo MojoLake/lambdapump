@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 import logging
 from datetime import datetime, timedelta, timezone
 
@@ -32,8 +33,7 @@ class Decision24PlanError(RuntimeError):
 def compute_decision24(request: Decision24Request) -> Decision24Response:
     """Return a validated 24 hour plan powered by the LLM agent."""
     start_time = _normalize_start_time(request.current_time)
-    timezone_label = request.timezone or DECISION24_DEFAULT_TIMEZONE
-    pump_ids = request.pump_ids or list(DECISION24_DEFAULT_PUMP_IDS)
+    pumps = request.pumps
     weekday = request.weekday
 
     timeline = _build_timeline(start_time)
@@ -41,8 +41,8 @@ def compute_decision24(request: Decision24Request) -> Decision24Response:
     alternating_steps = []
     for timestamp in timeline:
         pump_statuses = [
-            PumpStatus(id=pump_id, is_on=pump_index % 2 == 0, frequency=None)
-            for pump_index, pump_id in enumerate(pump_ids)
+            PumpStatus(id=pump.id, is_on=random.random() < 0.5, frequency=None)
+            for i, pump in enumerate(pumps)
         ]
         alternating_steps.append(
             Decision24Step(
@@ -103,14 +103,14 @@ def _normalize_start_time(raw: datetime) -> datetime:
 
 def _build_timeline(start_time: datetime) -> list[datetime]:
     return [
-        start_time + timedelta(minutes=DECISION24_INTERVAL_MINUTES * (index + 1))
-        for index in range(DECISION24_STEP_COUNT)
+        start_time + timedelta(minutes=DECISION24_INTERVAL_MINUTES * i)
+        for i in range(96)
     ]
 
 
-def _invoke_llm(prompt: str) -> StructuredLLMResult:
-    try:
-        return generate_structured_json(prompt=prompt, schema=DECISION24_LLM_SCHEMA)
-    except Exception as exc:  # noqa: BLE001
-        logger.exception("Structured LLM call failed")
-        raise Decision24PlanError("Structured LLM call failed") from exc
+# def _invoke_llm(prompt: str) -> StructuredLLMResult:
+#     try:
+#         return generate_structured_json(prompt=prompt, schema=DECISION24_LLM_SCHEMA)
+#     except Exception as exc:  # noqa: BLE001
+#         logger.exception("Structured LLM call failed")
+#         raise Decision24PlanError("Structured LLM call failed") from exc
