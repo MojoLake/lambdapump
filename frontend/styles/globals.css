@@ -71,6 +71,40 @@ button {
   gap: var(--space-4);
 }
 
+.health-summary {
+  margin: 0;
+  padding: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-4);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: var(--radius-md);
+  background-color: rgba(37, 99, 235, 0.05);
+}
+
+.health-summary dt {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin-bottom: var(--space-1);
+}
+
+.health-summary dd {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.health-summary dd[data-state='connected'] {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.health-summary dd[data-state='offline'] {
+  color: #dc2626;
+  font-weight: 600;
+}
+
 .hero-eyebrow {
   font-size: 0.85rem;
   letter-spacing: 0.08em;

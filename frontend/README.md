@@ -25,6 +25,8 @@ Visit http://localhost:3000 to load the placeholder landing page. The Get Starte
 - `npm run lint` – run ESLint with the project rules
 - `npm run typecheck` – run `tsc --noEmit`
 - `npm run test` – execute Vitest in run mode (currently no suites)
+- `npm run api:schema` – export the FastAPI OpenAPI document via `uv run` (writes `types/openapi.json`)
+- `npm run api:types` – regenerate the schema and TypeScript client types (`types/api-schema.ts`)
 
 ## Project Structure
 
@@ -39,3 +41,13 @@ frontend/
 ```
 
 Use `components/Button.tsx` for new CTAs and follow the conventions in `styles/globals.css` when adding design tokens or layout primitives.
+
+## Backend API typing
+
+The frontend consumes the FastAPI schema directly so request/response shapes stay in sync:
+
+1. Install the backend dependencies via `uv sync` (from `backend/`) so FastAPI is available.
+2. Run `npm run api:types` inside `frontend/` any time backend schemas change. This command exports `/openapi.json` and regenerates `types/api-schema.ts`.
+3. Use the helpers in `lib/apiClient.ts` for typed calls. `fetchHealth` powers the landing page badge and `fetchDecision24Plan` wraps `/decision24`.
+
+Configure the backend origin with `NEXT_PUBLIC_API_BASE_URL` (defaults to `http://localhost:8000`). The landing page gracefully degrades if the backend is offline.

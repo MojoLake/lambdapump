@@ -1,0 +1,33 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { PumpToggleGrid } from '../PumpToggleGrid';
+
+describe('PumpToggleGrid', () => {
+  it('shows eight pumps that start off', () => {
+    render(<PumpToggleGrid />);
+
+    const pumpButtons = screen.getAllByRole('button', { name: /pump/i });
+    expect(pumpButtons).toHaveLength(8);
+    pumpButtons.forEach((pump) => {
+      expect(pump).toHaveAttribute('aria-pressed', 'false');
+      expect(pump).toHaveTextContent(/off/i);
+    });
+  });
+
+  it('toggles a pump when clicked without affecting others', async () => {
+    const user = userEvent.setup();
+    render(<PumpToggleGrid />);
+
+    const pumpOne = screen.getByRole('button', { name: /pump 1/i });
+    const pumpTwo = screen.getByRole('button', { name: /pump 2/i });
+
+    expect(pumpOne).toHaveAttribute('aria-pressed', 'false');
+    expect(pumpTwo).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(pumpOne);
+
+    expect(pumpOne).toHaveAttribute('aria-pressed', 'true');
+    expect(pumpOne).toHaveTextContent(/on/i);
+    expect(pumpTwo).toHaveAttribute('aria-pressed', 'false');
+  });
+});

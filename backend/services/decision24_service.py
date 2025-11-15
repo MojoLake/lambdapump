@@ -115,7 +115,7 @@ def _build_llm_prompt(
     price_summary = _summarize_series(price_forecast)
 
     prompt = f"""
-You are the Decision24 planning agent for GoboBarrel pumps.
+You are the Decision24 planning agent for wastewater pumps.
 Template: {DECISION24_PROMPT_TEMPLATE_ID}
 
 Start (UTC): {start_time.isoformat()}

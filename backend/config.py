@@ -19,24 +19,25 @@ MODEL_NAME = "gemini-2.5-flash-lite"
 DECISION24_INTERVAL_MINUTES = 15
 DECISION24_STEP_COUNT = 96
 DECISION24_DEFAULT_TIMEZONE = "UTC+02:00"
-DECISION24_DEFAULT_PUMP_IDS = ["pump-a", "pump-b", "pump-c"]
-DECISION24_HEURISTIC_VERSION = "llm-v1"
-DECISION24_PROMPT_TEMPLATE_ID = "decision24-plan-v1"
+DECISION24_DEFAULT_PUMP_IDS = ["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4"]
 DECISION24_ASSUMPTIONS = [
     "All pumps start in OFF state.",
     "Level L1 is treated as empty at plan start.",
 ]
-DECISION24_LLM_TIMEOUT_SECONDS = 30
-DECISION24_LLM_SCHEMA: dict[str, Any] = {
+DECISION24_PROMPT_TEMPLATE_ID = "decision24-template-v1"
+DECISION24_HEURISTIC_VERSION = "llm-v1"
+DECISION24_LLM_SCHEMA = {
     "type": "object",
+    "additionalProperties": False,
     "properties": {
         "plan_version": {"type": "string"},
+        "notes": {"type": "string"},
         "steps": {
             "type": "array",
             "minItems": DECISION24_STEP_COUNT,
-            "maxItems": DECISION24_STEP_COUNT,
             "items": {
                 "type": "object",
+                "additionalProperties": False,
                 "properties": {
                     "index": {"type": "integer"},
                     "timestamp": {"type": "string"},
@@ -44,6 +45,7 @@ DECISION24_LLM_SCHEMA: dict[str, Any] = {
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "additionalProperties": False,
                             "properties": {
                                 "id": {"type": "string"},
                                 "is_on": {"type": "boolean"},
@@ -52,12 +54,10 @@ DECISION24_LLM_SCHEMA: dict[str, Any] = {
                             "required": ["id", "is_on"],
                         },
                     },
-                    "notes": {"type": "string"},
                 },
                 "required": ["index", "timestamp", "pump_states"],
             },
         },
-        "notes": {"type": "string"},
     },
     "required": ["plan_version", "steps"],
 }
