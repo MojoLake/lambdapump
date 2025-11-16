@@ -52,7 +52,7 @@ ssh "${VPS_USER}@${VPS_HOST}" "cd ${BACKEND_DIR} && git pull" || {
 
 # Backend: Install dependencies
 echo -e "${GREEN}[4/9]${NC} Installing backend dependencies with uv..."
-ssh "${VPS_USER}@${VPS_HOST}" "cd ${BACKEND_DIR} && uv sync" || { 
+ssh "${VPS_USER}@${VPS_HOST}" "cd ${BACKEND_DIR} && /root/.local/bin/uv sync" || { 
     echo -e "${RED}Failed to install backend dependencies${NC}"
     exit 1
 }
@@ -60,6 +60,7 @@ ssh "${VPS_USER}@${VPS_HOST}" "cd ${BACKEND_DIR} && uv sync" || {
 # Backend: Restart pm2
 echo -e "${GREEN}[5/9]${NC} Managing backend pm2 process..."
 ssh "${VPS_USER}@${VPS_HOST}" << 'EOF'
+    export PATH="/root/.nvm/versions/node/v20.19.5/bin:$PATH"
     cd /root/GoboBarrel/backend
     
     # Check if pm2 process exists
@@ -68,7 +69,7 @@ ssh "${VPS_USER}@${VPS_HOST}" << 'EOF'
         pm2 reload backend
     else
         echo "Starting new backend pm2 process..."
-        pm2 start "uv run uvicorn main:app --host 0.0.0.0 --port 8000" --name backend
+        pm2 start "/root/.local/bin/uv run uvicorn main:app --host 0.0.0.0 --port 8000" --name backend
         pm2 save
     fi
 EOF
@@ -97,14 +98,14 @@ ssh "${VPS_USER}@${VPS_HOST}" "cd ${FRONTEND_DIR} && git pull" || {
 
 # Frontend: Install dependencies
 echo -e "${GREEN}[8/9]${NC} Installing frontend dependencies..."
-ssh "${VPS_USER}@${VPS_HOST}" "cd ${FRONTEND_DIR} && npm install" || { 
+ssh "${VPS_USER}@${VPS_HOST}" "export PATH=\"/root/.nvm/versions/node/v20.19.5/bin:\$PATH\" && cd ${FRONTEND_DIR} && npm install" || { 
     echo -e "${RED}Failed to install frontend dependencies${NC}"
     exit 1
 }
 
 # Frontend: Build
 echo -e "${GREEN}[8/9]${NC} Building Next.js application..."
-ssh "${VPS_USER}@${VPS_HOST}" "cd ${FRONTEND_DIR} && npm run build" || { 
+ssh "${VPS_USER}@${VPS_HOST}" "export PATH=\"/root/.nvm/versions/node/v20.19.5/bin:\$PATH\" && cd ${FRONTEND_DIR} && npm run build" || { 
     echo -e "${RED}Failed to build frontend application${NC}"
     exit 1
 }
@@ -112,6 +113,7 @@ ssh "${VPS_USER}@${VPS_HOST}" "cd ${FRONTEND_DIR} && npm run build" || {
 # Frontend: Restart pm2
 echo -e "${GREEN}[9/9]${NC} Managing frontend pm2 process..."
 ssh "${VPS_USER}@${VPS_HOST}" << 'EOF'
+    export PATH="/root/.nvm/versions/node/v20.19.5/bin:$PATH"
     cd /root/GoboBarrel/frontend
     
     # Check if pm2 process exists
