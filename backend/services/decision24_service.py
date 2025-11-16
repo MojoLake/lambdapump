@@ -277,13 +277,13 @@ Inflow Information:
 Sample intervals from the schedule:
 {chr(10).join(intervals_summary)}
 
-Task: Provide a comprehensive 2-3 paragraph explanation of the overall 24-hour pumping strategy. Explain:
-1. The general approach taken (e.g., when pumps run more vs. less)
-2. How electricity pricing influenced the schedule
-3. How water inflow patterns were managed
-4. Any notable operational considerations
+Task: Provide 2-3 concise sentences explaining WHY this pumping schedule is beneficial. Focus on:
+1. Key benefits achieved (e.g., cost savings, safety, efficiency)
+2. Critical objectives met (e.g., maintaining safe water levels, minimizing expenses)
 
-Write in a clear, professional tone suitable for facility operators. Focus on the big picture strategy rather than individual time intervals.
+Be specific about the value delivered. Avoid describing HOW the algorithm works or implementation details.
+
+Write in a clear, professional tone suitable for facility operators.
 
 Respond with a JSON object containing your explanation."""
 

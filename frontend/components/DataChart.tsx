@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   LineChart,
   Line,
@@ -22,31 +22,13 @@ interface ChartDataPoint {
 interface DataChartProps {
   chartData: ChartDataPoint[];
   currentTime?: string;
-  currentIndex: number;
 }
 
-export const DataChart = React.memo(function DataChart({
-  chartData,
-  currentTime,
-  currentIndex,
-}: DataChartProps) {
-  // Calculate clip width percentage for sweep reveal effect
-  const clipWidthPercent = useMemo(() => {
-    if (chartData.length === 0) return 0;
-    return ((currentIndex + 1) / chartData.length) * 100;
-  }, [chartData.length, currentIndex]);
-
-  const clipPathId = 'dataChartClip';
-
+export function DataChart({ chartData, currentTime }: DataChartProps) {
   return (
     <div className="w-full" style={{ height: '180px', minHeight: '180px' }}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={chartData} margin={{ top: 10, right: 20, left: 20, bottom: 5 }}>
-          <defs>
-            <clipPath id={clipPathId}>
-              <rect x="0" y="0" width={`${clipWidthPercent}%`} height="100%" />
-            </clipPath>
-          </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
           <XAxis
             dataKey="time"
@@ -96,8 +78,6 @@ export const DataChart = React.memo(function DataChart({
             strokeWidth={2}
             dot={false}
             name="Flow Rate"
-            isAnimationActive={false}
-            clipPath={`url(#${clipPathId})`}
           />
           <Line
             type="monotone"
@@ -107,8 +87,6 @@ export const DataChart = React.memo(function DataChart({
             strokeWidth={2}
             dot={false}
             name="Price (€/kWh)"
-            isAnimationActive={false}
-            clipPath={`url(#${clipPathId})`}
           />
           {currentTime && (
             <ReferenceLine x={currentTime} yAxisId="left" stroke="#ffffff" strokeWidth={2} />
@@ -117,4 +95,4 @@ export const DataChart = React.memo(function DataChart({
       </ResponsiveContainer>
     </div>
   );
-});
+}
