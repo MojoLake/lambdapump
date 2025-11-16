@@ -144,7 +144,7 @@ export default function SimulationPage() {
                       </button>
                       <a
                         href="/zeus"
-                        className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white no-underline rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90 hover:text-white"
+                        className="flex items-center gap-2 px-4 py-2 bg-cyan-600 !text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
                       >
                         <Pencil className="w-4 h-4" />
                         Redraw
