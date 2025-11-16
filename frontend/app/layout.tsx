@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'GoboBarrel Playground',
-  description: 'Minimal Next.js shell for the GoboBarrel simulation UI.',
+  title: 'λpump',
+  description: 'λpump is a platform for optimizing wastewater pump schedules.',
 };
 
 type RootLayoutProps = {
