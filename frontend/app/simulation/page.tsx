@@ -119,12 +119,12 @@ export default function SimulationPage() {
                       className="drop-shadow-md"
                     />
                   </svg>
-                  <h1 className="text-slate-100 text-4xl">λPump</h1>
+                  <h1 className="text-slate-100 text-4xl">λpump</h1>
                 </div>
                 {/* Money Saved and Action Buttons */}
                 <div className="flex items-center gap-4">
                   {/* Money Saved Indicator */}
-                  <div className="flex flex-col items-end">
+                  <div className="flex flex-col items-end border-2 border-green-400 rounded-lg p-4 min-w-[200px]">
                     <div className="text-green-400 text-sm font-medium mb-1">Money saved</div>
                     <div className="text-green-400 text-3xl font-bold">
                       {cumulativeMoneySaved >= 0
