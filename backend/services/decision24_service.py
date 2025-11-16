@@ -100,17 +100,19 @@ def compute_decision24(request: Decision24Request) -> Decision24Response:
         logger.error(f"Failed to map pump states: {e}")
         raise Decision24PlanError(f"Failed to map pump states: {e}") from e
 
-    # Step 6: Add AI explanations to the schedule
+    # Step 6: Generate AI reasoning for the entire 24h plan
     try:
-        schedule_steps = _add_ai_explanations(schedule_steps, solution)
+        reasoning = _generate_plan_reasoning(
+            schedule_steps, solution, adjusted_inflow, prices
+        )
     except Exception as e:
-        logger.warning(f"Failed to add AI explanations: {e}. Using default reasons.")
-        # Fall back to generic reasons
-        for step in schedule_steps:
-            if not step.reason:
-                step.reason = (
-                    "Optimized schedule based on electricity prices and constraints"
-                )
+        logger.warning(
+            f"Failed to generate AI reasoning: {e}. Using default reasoning."
+        )
+        reasoning = (
+            "Optimized 24-hour pump schedule balancing electricity costs, water volume constraints, "
+            "and operational requirements. The plan minimizes energy costs while maintaining safe water levels."
+        )
 
     logger.info(
         "Successfully completed 24-hour plan with %d steps using %s engine",
@@ -141,6 +143,7 @@ def compute_decision24(request: Decision24Request) -> Decision24Response:
         plan=schedule_steps,
         flow_data=flow_data,
         price_data=price_data,
+        reasoning=reasoning,
     )
 
 
@@ -209,21 +212,23 @@ def _map_scheduler_to_decision_steps(
             Decision24Step(
                 timestamp=timestamp,
                 pumps=pump_statuses,
-                reason="this is reasoning by elias",  # Will be filled by AI
             )
         )
 
     return steps
 
 
-def _add_ai_explanations(
-    schedule_steps: list[Decision24Step], solution: dict[str, Any]
-) -> list[Decision24Step]:
-    """Add AI-generated explanations to each interval in the schedule.
+def _generate_plan_reasoning(
+    schedule_steps: list[Decision24Step],
+    solution: dict[str, Any],
+    inflow: list[float],
+    prices: list[float],
+) -> str:
+    """Generate a comprehensive AI explanation for the entire 24-hour plan.
 
     Calls Vertex AI to provide human-readable reasoning for the optimized schedule.
     """
-    # Build a summary of the schedule for context
+    # Build optimization summary
     summary_text = f"""Optimization Summary:
 - Engine: {solution['engine']}
 - Total Energy: {solution['total_energy']:.1f} kWh
@@ -235,72 +240,75 @@ def _add_ai_explanations(
 - Constraint Violations: {', '.join(solution['constraint_violations']) if solution['constraint_violations'] else 'None'}
 """
 
-    # Sample a few intervals to explain (explaining all 96 would be too expensive)
-    # Select intervals at key points: start, mid, end, and a few transition points
-    intervals_to_explain = [0, 15, 31, 47, 63, 79, 95]
-
-    # Build prompt for AI
+    # Sample key intervals throughout the day
+    sample_intervals = [0, 15, 31, 47, 63, 79, 95]
     intervals_summary = []
-    for idx in intervals_to_explain:
-        step = schedule_steps[idx]
-        pumps_on = [p.id for p in step.pumps if p.is_on]
-        intervals_summary.append(
-            f"Interval {idx} ({step.timestamp.strftime('%H:%M')}): Pumps ON: {', '.join(pumps_on)}"
-        )
+    for idx in sample_intervals:
+        if idx < len(schedule_steps):
+            step = schedule_steps[idx]
+            pumps_on = [p.id for p in step.pumps if p.is_on]
+            num_pumps = len(pumps_on)
+            intervals_summary.append(
+                f"  {step.timestamp.strftime('%H:%M')}: {num_pumps} pump(s) active"
+            )
 
-    prompt = f"""You are an expert in wastewater pump scheduling. An optimization algorithm has created a 24-hour pump schedule.
+    # Calculate price statistics
+    min_price = min(prices)
+    max_price = max(prices)
+    avg_price = sum(prices) / len(prices)
+
+    # Calculate inflow statistics
+    avg_inflow = sum(inflow) / len(inflow)
+    max_inflow = max(inflow)
+
+    prompt = f"""You are an expert in wastewater pump scheduling. An optimization algorithm has created a 24-hour pump schedule for a wastewater pumping station.
 
 {summary_text}
 
-Here are some key intervals from the schedule:
+Price Information:
+- Min: €{min_price:.4f}/kWh
+- Max: €{max_price:.4f}/kWh
+- Avg: €{avg_price:.4f}/kWh
+
+Inflow Information:
+- Average: {avg_inflow:.1f} m³/h
+- Maximum: {max_inflow:.1f} m³/h
+
+Sample intervals from the schedule:
 {chr(10).join(intervals_summary)}
 
-Task: Provide brief, clear explanations (1-2 sentences) for each of these intervals explaining why these specific pumps are running.
-Consider factors like:
-- Electricity pricing (cheaper at night)
-- Volume management (avoiding overflow/underflow)
-- Operational constraints (minimum on/off times)
-- Energy efficiency
+Task: Provide a comprehensive 2-3 paragraph explanation of the overall 24-hour pumping strategy. Explain:
+1. The general approach taken (e.g., when pumps run more vs. less)
+2. How electricity pricing influenced the schedule
+3. How water inflow patterns were managed
+4. Any notable operational considerations
 
-Respond with a JSON object mapping interval indices to explanations."""
+Write in a clear, professional tone suitable for facility operators. Focus on the big picture strategy rather than individual time intervals.
+
+Respond with a JSON object containing your explanation."""
 
     schema = {
         "type": "object",
         "properties": {
-            "explanations": {
-                "type": "object",
-                "description": "Mapping of interval index to explanation text",
-                "additionalProperties": {"type": "string"},
+            "reasoning": {
+                "type": "string",
+                "description": "Comprehensive explanation of the 24-hour pumping strategy",
             }
         },
-        "required": ["explanations"],
+        "required": ["reasoning"],
     }
 
     try:
         result = generate_structured_json(prompt=prompt, schema=schema)
-        explanations = result.payload.get("explanations", {})
+        reasoning = result.payload.get("reasoning", "")
 
-        # Apply explanations to the specific intervals
-        for idx_str, explanation in explanations.items():
-            idx = int(idx_str)
-            if 0 <= idx < len(schedule_steps):
-                schedule_steps[idx].reason = explanation
-
-        # Fill in other intervals with a generic pattern-based explanation
-        for i, step in enumerate(schedule_steps):
-            if not step.reason:
-                # Use the closest explained interval's reasoning
-                closest_idx = min(intervals_to_explain, key=lambda x: abs(x - i))
-                closest_explanation = schedule_steps[closest_idx].reason
-                if closest_explanation:
-                    step.reason = closest_explanation
-                else:
-                    step.reason = "Optimized schedule balancing cost, volume constraints, and operational requirements"
+        if reasoning:
+            logger.info("Successfully generated AI reasoning for 24h plan")
+            return reasoning
+        else:
+            logger.warning("AI returned empty reasoning")
+            raise ValueError("Empty reasoning returned from AI")
 
     except Exception as e:
-        logger.error(f"AI explanation generation failed: {e}")
-        # Fill with default generic reasons
-        for step in schedule_steps:
-            step.reason = "Optimized schedule based on electricity prices and operational constraints"
-
-    return schedule_steps
+        logger.error(f"AI reasoning generation failed: {e}")
+        raise

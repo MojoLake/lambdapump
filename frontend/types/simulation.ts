@@ -18,11 +18,11 @@ export interface ChartDataPoint {
 export interface ScheduleStep {
   timestamp: string;
   pumps: Array<{ id: string; is_on: boolean; frequency?: number | null }>;
-  reason: string;
 }
 
 export interface Schedule {
   plan: ScheduleStep[];
   flow_data: Array<{ timestamp: string; flow: number }>;
   price_data: Array<{ timestamp: string; price: number }>;
+  reasoning: string;
 }

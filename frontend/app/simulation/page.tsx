@@ -428,9 +428,7 @@ export default function SimulationPage() {
                 </div>
 
                 {/* AI Decision Explanation */}
-                {schedule && (
-                  <AIExplanationPanel explanation={schedule.plan[currentIndex]?.reason} />
-                )}
+                {schedule && <AIExplanationPanel explanation={schedule.reasoning} />}
 
                 {/* Pump Control Panel */}
                 {schedule && <PumpControlPanel pumps={pumps} />}

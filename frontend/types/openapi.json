@@ -146,13 +146,19 @@
             "type": "array",
             "title": "Price Data",
             "description": "Price data for the 24 hours."
+          },
+          "reasoning": {
+            "type": "string",
+            "title": "Reasoning",
+            "description": "AI-generated reasoning for the entire 24h plan."
           }
         },
         "type": "object",
         "required": [
           "plan",
           "flow_data",
-          "price_data"
+          "price_data",
+          "reasoning"
         ],
         "title": "Decision24Response",
         "description": "Response payload for the /decision24 endpoint."
@@ -172,18 +178,12 @@
             "type": "array",
             "title": "Pumps",
             "description": "Pump statuses for the interval."
-          },
-          "reason": {
-            "type": "string",
-            "title": "Reason",
-            "description": "Reason for the pump statuses."
           }
         },
         "type": "object",
         "required": [
           "timestamp",
-          "pumps",
-          "reason"
+          "pumps"
         ],
         "title": "Decision24Step",
         "description": "Single 15-minute interval pump statuses for the 24h plan."

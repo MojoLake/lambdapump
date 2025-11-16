@@ -36,10 +36,10 @@ def test_compute_decision24_returns_valid_plan() -> None:
     first_step = response.plan[0]
     assert len(first_step.pumps) == 8
 
-    # Each step should have a reason
-    assert first_step.reason
-    assert isinstance(first_step.reason, str)
-    assert len(first_step.reason) > 0
+    # Response should have reasoning for the entire plan
+    assert response.reasoning
+    assert isinstance(response.reasoning, str)
+    assert len(response.reasoning) > 0
 
     # At least one pump should be ON at each interval (constraint)
     for step in response.plan:
@@ -73,7 +73,6 @@ def test_compute_decision24_with_rain_forecast() -> None:
     # Should still return valid plan
     assert len(response.plan) == DECISION24_STEP_COUNT
 
-    # All steps should have reasons
-    for step in response.plan:
-        assert step.reason
-        assert len(step.reason) > 0
+    # Response should have reasoning
+    assert response.reasoning
+    assert len(response.reasoning) > 0

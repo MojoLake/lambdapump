@@ -53,7 +53,6 @@ def _response_payload() -> Decision24Response:
             timestamp=start_time
             + timedelta(minutes=DECISION24_INTERVAL_MINUTES * (i + 1)),
             pumps=pump_statuses,
-            reason="Test optimized schedule",
         )
         for i in range(DECISION24_STEP_COUNT)
     ]
@@ -76,7 +75,12 @@ def _response_payload() -> Decision24Response:
         for i in range(DECISION24_STEP_COUNT)
     ]
 
-    return Decision24Response(plan=steps, flow_data=flow_data, price_data=price_data)
+    return Decision24Response(
+        plan=steps,
+        flow_data=flow_data,
+        price_data=price_data,
+        reasoning="Test optimized schedule reasoning for the entire 24-hour plan.",
+    )
 
 
 def test_decision24_endpoint_returns_plan(monkeypatch) -> None:
@@ -87,7 +91,10 @@ def test_decision24_endpoint_returns_plan(monkeypatch) -> None:
     assert response.status_code == 200
     body = response.json()
     assert len(body["plan"]) == DECISION24_STEP_COUNT
-    assert body["plan"][0]["reason"] == "Test optimized schedule"
+    assert (
+        body["reasoning"]
+        == "Test optimized schedule reasoning for the entire 24-hour plan."
+    )
 
 
 def test_decision24_endpoint_handles_service_errors(monkeypatch) -> None:

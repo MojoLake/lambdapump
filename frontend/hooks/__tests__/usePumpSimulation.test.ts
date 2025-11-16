@@ -24,7 +24,6 @@ const createMockPlan = () => ({
         { id: 'pump_7', is_on: false, frequency: null },
         { id: 'pump_8', is_on: false, frequency: null },
       ],
-      reason: 'Test reason 1',
     },
     {
       timestamp: '2024-05-01T08:15:00Z',
@@ -38,7 +37,6 @@ const createMockPlan = () => ({
         { id: 'pump_7', is_on: false, frequency: null },
         { id: 'pump_8', is_on: false, frequency: null },
       ],
-      reason: 'Test reason 2',
     },
     {
       timestamp: '2024-05-01T08:30:00Z',
@@ -52,7 +50,6 @@ const createMockPlan = () => ({
         { id: 'pump_7', is_on: false, frequency: null },
         { id: 'pump_8', is_on: false, frequency: null },
       ],
-      reason: 'Test reason 3',
     },
   ],
   flow_data: [
@@ -65,6 +62,7 @@ const createMockPlan = () => ({
     { timestamp: '2024-05-01T08:15:00Z', price: 0.06 },
     { timestamp: '2024-05-01T08:30:00Z', price: 0.055 },
   ],
+  reasoning: 'Test reasoning for the entire 24-hour plan.',
 });
 
 afterEach(() => {

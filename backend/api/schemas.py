@@ -68,7 +68,6 @@ class Decision24Step(BaseModel):
         ..., description="End timestamp of the interval rendered in UTC."
     )
     pumps: list[PumpStatus] = Field(..., description="Pump statuses for the interval.")
-    reason: str = Field(..., description="Reason for the pump statuses.")
 
 
 class FlowData(BaseModel):
@@ -93,3 +92,6 @@ class Decision24Response(BaseModel):
     )
     flow_data: list[FlowData] = Field(..., description="Flow data for the 24 hours.")
     price_data: list[PriceData] = Field(..., description="Price data for the 24 hours.")
+    reasoning: str = Field(
+        ..., description="AI-generated reasoning for the entire 24h plan."
+    )

@@ -97,6 +97,11 @@ export interface components {
              * @description Price data for the 24 hours.
              */
             price_data: components["schemas"]["PriceData"][];
+            /**
+             * Reasoning
+             * @description AI-generated reasoning for the entire 24h plan.
+             */
+            reasoning: string;
         };
         /**
          * Decision24Step
@@ -114,11 +119,6 @@ export interface components {
              * @description Pump statuses for the interval.
              */
             pumps: components["schemas"]["PumpStatus"][];
-            /**
-             * Reason
-             * @description Reason for the pump statuses.
-             */
-            reason: string;
         };
         /**
          * FlowData
