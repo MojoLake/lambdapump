@@ -4,9 +4,10 @@ import React, { useState, useEffect } from 'react';
 import { WaterTank } from '@/components/WaterTank';
 import { Pump } from '@/components/Pump';
 import { PumpControlPanel } from '@/components/PumpControlPanel';
+import { AIExplanationPanel } from '@/components/AIExplanationPanel';
 import { DataChart } from '@/components/DataChart';
 import { PumpCountChart } from '@/components/PumpCountChart';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Pencil } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   smallPumpFlowRate,
@@ -120,10 +121,20 @@ export default function SimulationPage() {
                   </svg>
                   <h1 className="text-slate-100 text-4xl">λPump</h1>
                 </div>
-                {/* Action Buttons */}
-                <div className="flex gap-2">
+                {/* Money Saved and Action Buttons */}
+                <div className="flex items-center gap-4">
+                  {/* Money Saved Indicator */}
+                  <div className="flex flex-col items-end">
+                    <div className="text-green-400 text-sm font-medium mb-1">Money saved</div>
+                    <div className="text-green-400 text-3xl font-bold">
+                      {cumulativeMoneySaved >= 0
+                        ? `${cumulativeMoneySaved.toFixed(2)} €`
+                        : `-${Math.abs(cumulativeMoneySaved).toFixed(2)} €`}
+                    </div>
+                  </div>
+                  {/* Action Buttons */}
                   {schedule && (
-                    <>
+                    <div className="flex gap-2">
                       <button
                         onClick={handleRestart}
                         className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
@@ -133,21 +144,13 @@ export default function SimulationPage() {
                       </button>
                       <a
                         href="/zeus"
-                        className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
+                        className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white no-underline rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90 hover:text-white"
                       >
+                        <Pencil className="w-4 h-4" />
                         Redraw
                       </a>
-                    </>
+                    </div>
                   )}
-                </div>
-                {/* Money Saved Indicator */}
-                <div className="flex flex-col items-end">
-                  <div className="text-green-400 text-sm font-medium mb-1">Money saved</div>
-                  <div className="text-green-400 text-3xl font-bold">
-                    {cumulativeMoneySaved >= 0
-                      ? `${cumulativeMoneySaved.toFixed(2)} €`
-                      : `-${Math.abs(cumulativeMoneySaved).toFixed(2)} €`}
-                  </div>
                 </div>
               </div>
               <p className="text-slate-400">
@@ -423,6 +426,11 @@ export default function SimulationPage() {
                     </div>
                   </div>
                 </div>
+
+                {/* AI Decision Explanation */}
+                {schedule && (
+                  <AIExplanationPanel explanation={schedule.plan[currentIndex]?.reason} />
+                )}
 
                 {/* Pump Control Panel */}
                 {schedule && <PumpControlPanel pumps={pumps} />}

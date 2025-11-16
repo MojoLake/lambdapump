@@ -11,7 +11,7 @@ interface PumpControlPanelProps {
 
 export function PumpControlPanel({ pumps }: PumpControlPanelProps) {
   return (
-    <div className="bg-slate-800 rounded-lg border border-slate-700 p-6">
+    <div className="bg-slate-900/50 rounded-lg border border-white/10 p-6">
       <h2 className="text-slate-200 mb-4">Pump Control Panel</h2>
       <div className="grid grid-cols-2 gap-3">
         {pumps.map((pump) => (
@@ -37,10 +37,10 @@ export function PumpControlPanel({ pumps }: PumpControlPanelProps) {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500 text-sm">Status</span>
-                <span className={pump.active ? 'text-green-400 text-sm' : 'text-slate-500 text-sm'}>
-                  {pump.active ? 'Active' : 'Standby'}
-                </span>
+                {/* <span className="text-slate-500 text-sm">Status</span> */}
+                {/* <span className={pump.active ? 'text-green-400 text-sm' : 'text-slate-500 text-sm'}> */}
+                {/* {pump.active ? 'Active' : 'Standby'} */}
+                {/* </span> */}
               </div>
             </div>
           </div>
