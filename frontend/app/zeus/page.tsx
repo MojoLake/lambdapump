@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { RainEditor } from '@/components/RainEditor';
 import { Button } from '@/components/ui/button';
@@ -15,11 +15,14 @@ export default function ZeusPage() {
   const [isSimulating, setIsSimulating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Check if user has drawn anything on the graph
+  const hasDrawnGraph = rainValues.some((value) => value > 0);
+
   const handleValuesChange = (values: number[]) => {
     setRainValues(values);
   };
 
-  const handleSimulate = async () => {
+  const handleSimulate = useCallback(async () => {
     setIsSimulating(true);
     setError(null);
 
@@ -65,7 +68,19 @@ export default function ZeusPage() {
       setError(err instanceof Error ? err.message : 'Simulation failed');
       setIsSimulating(false);
     }
-  };
+  }, [rainValues, router]);
+
+  // Listen for Enter key to trigger simulation if graph is drawn
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter' && hasDrawnGraph && !isSimulating) {
+        handleSimulate();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [hasDrawnGraph, isSimulating, handleSimulate]);
 
   return (
     <>
