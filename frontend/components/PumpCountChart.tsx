@@ -36,7 +36,8 @@ type AnimatedChartDataPoint = {
 
 export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: PumpCountChartProps) {
   // Use revealUpToIndex if provided, otherwise show all data
-  const effectiveRevealIndex = revealUpToIndex !== undefined ? revealUpToIndex + 1 : chartData.length;
+  const effectiveRevealIndex =
+    revealUpToIndex !== undefined ? revealUpToIndex + 1 : chartData.length;
 
   // Derive animated data from effectiveRevealIndex
   const animatedData: AnimatedChartDataPoint[] = chartData.map((d, idx) => ({
@@ -112,4 +113,3 @@ export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: Pump
     </div>
   );
 }
-
