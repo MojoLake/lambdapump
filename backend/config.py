@@ -21,6 +21,13 @@ DECISION24_STEP_COUNT = 96
 DECISION24_DEFAULT_TIMEZONE = "UTC+02:00"
 DECISION24_DEFAULT_PUMP_IDS = ["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4"]
 
+# Pump scheduler configuration
+FLOW_PRICE_CSV = BASE_DIR.parent / "flow&electricity24.csv"
+VOLUME_LEVEL_CSV = BASE_DIR.parent / "volume-waterlevel.csv"
+SCHEDULER_DAY_INDEX = 0
+SCHEDULER_USE_MILP = False
+SCHEDULER_MILP_TIMEOUT = 60
+
 VERTEX_AI_API_KEY = os.getenv("VERTEX_AI_API_KEY")
 if not VERTEX_AI_API_KEY:
     raise RuntimeError("VERTEX_AI_API_KEY is missing. Add it to .env or the shell env.")

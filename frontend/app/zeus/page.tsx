@@ -39,9 +39,14 @@ export default function ZeusPage() {
         current_time: now.toISOString(),
         weekday: weekdayMap[now.getDay()],
         pumps: [
-          { id: 'P1', is_on: false },
-          { id: 'P2', is_on: false },
-          { id: 'P3', is_on: false },
+          { id: 'S1', is_on: false },
+          { id: 'L1', is_on: false },
+          { id: 'L2', is_on: false },
+          { id: 'L3', is_on: false },
+          { id: 'S2', is_on: false },
+          { id: 'L4', is_on: false },
+          { id: 'L5', is_on: false },
+          { id: 'L6', is_on: false },
         ],
         rain_forecast: rainForecast,
       };

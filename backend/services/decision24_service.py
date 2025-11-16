@@ -12,194 +12,270 @@ from api.schemas import (
     Decision24Step,
     PumpStatus,
 )
-from config import DECISION24_INTERVAL_MINUTES, DECISION24_LLM_SCHEMA
+from config import (
+    DECISION24_INTERVAL_MINUTES,
+    FLOW_PRICE_CSV,
+    SCHEDULER_DAY_INDEX,
+    SCHEDULER_MILP_TIMEOUT,
+    SCHEDULER_USE_MILP,
+    VOLUME_LEVEL_CSV,
+)
 from services.llm_client import generate_structured_json
+from services.pump_scheduler_service import (
+    add_rain_to_inflow,
+    load_inflow_prices_from_csv,
+    load_volume_level_map_from_csv,
+    optimize_pump_schedule,
+)
 
 logger = logging.getLogger(__name__)
 
 
 class Decision24PlanError(RuntimeError):
-    """Raised when the LLM payload cannot be reconciled."""
+    """Raised when the planning process fails."""
 
 
 def compute_decision24(request: Decision24Request) -> Decision24Response:
-    """Return a validated 24 hour plan powered by the LLM agent."""
+    """Return a validated 24 hour plan powered by optimization + AI explanations."""
+    logger.info(f"eliasss")
     start_time = _normalize_start_time(request.current_time)
     pumps = request.pumps
-    weekday = request.weekday
     rain_forecast = request.rain_forecast
+    logger.info(f"Pumps: {pumps}")
+    pump_capacities = {
+        pumps[0].id: "small",
+        pumps[1].id: "large",
+        pumps[2].id: "large",
+        pumps[3].id: "large",
+        pumps[4].id: "small",
+        pumps[5].id: "large",
+        pumps[6].id: "large",
+        pumps[7].id: "large",
+    }
 
     logger.info(
-        "Starting 24-hour planning from %s (%s) with %d pumps and %d rain forecast points",
+        "Starting 24-hour planning from %s with %d pumps and %d rain forecast points",
         start_time.isoformat(),
-        weekday,
         len(pumps),
         len(rain_forecast),
     )
 
-    all_steps = []
-
-    # Plan hour by hour (24 iterations)
-    for hour in range(24):
-        hour_start = start_time + timedelta(hours=hour)
-
-        # Pass previous decisions for context (if any exist)
-        previous = all_steps if all_steps else None
-
-        # Get rain forecast for this hour
-        hour_rain = _get_hour_rain_forecast(rain_forecast, hour)
-
-        # Plan this hour (4 intervals)
-        hour_steps = plan_one_hour(hour_start, weekday, pumps, previous, hour_rain)
-        all_steps.extend(hour_steps)
-
-        logger.info(
-            "Completed planning for hour %d/%d (%s)",
-            hour + 1,
-            24,
-            hour_start.strftime("%H:%M"),
+    # Step 1: Load base data from CSVs
+    try:
+        base_inflow, prices, times = load_inflow_prices_from_csv(
+            str(FLOW_PRICE_CSV), SCHEDULER_DAY_INDEX
         )
+        level_from_volume = load_volume_level_map_from_csv(str(VOLUME_LEVEL_CSV))
+    except Exception as e:
+        logger.error(f"Failed to load base data: {e}")
+        raise Decision24PlanError(f"Failed to load base data: {e}") from e
 
-    if len(all_steps) != 96:
-        raise Decision24PlanError(f"Expected 96 total steps, got {len(all_steps)}")
+    # Step 2: Adjust inflow with rain forecast
+    adjusted_inflow = add_rain_to_inflow(base_inflow, rain_forecast)
 
-    logger.info("Successfully completed 24-hour plan with %d steps", len(all_steps))
-    return Decision24Response(plan=all_steps)
+    # Step 3: Run pump scheduler optimization
+    try:
+        solution = optimize_pump_schedule(
+            inflow=adjusted_inflow,
+            price=prices,
+            level_from_volume=level_from_volume,
+            use_milp=SCHEDULER_USE_MILP,
+            milp_timeout=SCHEDULER_MILP_TIMEOUT,
+        )
+    except Exception as e:
+        logger.error(f"Optimization failed: {e}")
+        raise Decision24PlanError(f"Optimization failed: {e}") from e
 
+    # Step 5: Map scheduler pumps to actual pump IDs
+    try:
+        schedule_steps = _map_scheduler_to_decision_steps(
+            scheduler_states=solution["pump_states"],
+            pump_ids=[p.id for p in pumps],
+            pump_capacities=pump_capacities,
+            start_time=start_time,
+        )
+    except Exception as e:
+        logger.error(f"Failed to map pump states: {e}")
+        raise Decision24PlanError(f"Failed to map pump states: {e}") from e
 
-def plan_one_hour(
-    hour_start: datetime,
-    weekday: str,
-    pumps: list[PumpStatus],
-    previous_decisions: list[Decision24Step] | None = None,
-    rain_forecast: list[tuple[int, float]] | None = None,
-) -> list[Decision24Step]:
-    """Plan pump operations for one hour (4 intervals of 15 minutes each).
+    # Step 6: Add AI explanations to the schedule
+    try:
+        schedule_steps = _add_ai_explanations(schedule_steps, solution)
+    except Exception as e:
+        logger.warning(f"Failed to add AI explanations: {e}. Using default reasons.")
+        # Fall back to generic reasons
+        for step in schedule_steps:
+            if not step.reason:
+                step.reason = (
+                    "Optimized schedule based on electricity prices and constraints"
+                )
 
-    Args:
-        hour_start: Start time for this hour
-        weekday: Day of the week
-        pumps: List of pump statuses
-        previous_decisions: Optional list of previous decision steps for context
-        rain_forecast: Optional list of (minutes_into_hour, intensity) tuples
-
-    Returns:
-        List of 4 Decision24Step objects covering the next hour
-    """
-    prompt = _build_hourly_prompt(
-        hour_start, weekday, pumps, previous_decisions, rain_forecast
+    logger.info(
+        "Successfully completed 24-hour plan with %d steps using %s engine",
+        len(schedule_steps),
+        solution["engine"],
     )
 
-    logger.info("Planning hour starting at %s", hour_start.isoformat())
-    result = generate_structured_json(prompt=prompt, schema=DECISION24_LLM_SCHEMA)
+    return Decision24Response(plan=schedule_steps)
 
-    # Convert LLM response to Decision24Step objects
+
+def _normalize_start_time(raw: datetime) -> datetime:
+    """Normalize datetime to UTC timezone."""
+    tz_aware = raw if raw.tzinfo else raw.replace(tzinfo=timezone.utc)
+    return tz_aware.astimezone(timezone.utc)
+
+
+def _map_scheduler_to_decision_steps(
+    scheduler_states: dict[str, Any],
+    pump_ids: list[str],
+    pump_capacities: dict[str, str],
+    start_time: datetime,
+) -> list[Decision24Step]:
+    """Map scheduler pump states (S1/S2/L1-L6) to actual pump IDs.
+
+    Args:
+        scheduler_states: Dict with keys S1, S2, L1-L6 mapping to binary arrays
+        pump_ids: List of actual pump IDs from request
+        pump_capacities: Mapping of pump ID to "small" or "large"
+        start_time: Start time for the schedule
+
+    Returns:
+        List of 96 Decision24Step objects
+    """
+    # Separate pump IDs by capacity
+    small_pump_ids = [pid for pid in pump_ids if pump_capacities.get(pid) == "small"]
+    large_pump_ids = [pid for pid in pump_ids if pump_capacities.get(pid) == "large"]
+
+    # Ensure we have the right counts
+    if len(small_pump_ids) < 2:
+        raise Decision24PlanError(
+            f"Need at least 2 small pumps, got {len(small_pump_ids)}"
+        )
+    if len(large_pump_ids) < 6:
+        raise Decision24PlanError(
+            f"Need at least 6 large pumps, got {len(large_pump_ids)}"
+        )
+
+    # Create mapping: scheduler name -> actual ID
+    pump_mapping = {
+        "S1": small_pump_ids[0],
+        "S2": small_pump_ids[1],
+        "L1": large_pump_ids[0],
+        "L2": large_pump_ids[1],
+        "L3": large_pump_ids[2],
+        "L4": large_pump_ids[3],
+        "L5": large_pump_ids[4],
+        "L6": large_pump_ids[5],
+    }
+
+    # Build Decision24Step objects
     steps = []
-    intervals_data = result.payload.get("intervals", [])
-
-    for i, interval_data in enumerate(intervals_data):
-        timestamp = hour_start + timedelta(
-            minutes=DECISION24_INTERVAL_MINUTES * (i + 1)
+    for t in range(96):
+        timestamp = start_time + timedelta(
+            minutes=DECISION24_INTERVAL_MINUTES * (t + 1)
         )
 
         pump_statuses = []
-        for pump_data in interval_data.get("pumps", []):
-            pump_statuses.append(
-                PumpStatus(
-                    id=pump_data["id"],
-                    is_on=pump_data["is_on"],
-                    frequency=None,
-                )
-            )
+        for scheduler_name, actual_id in pump_mapping.items():
+            is_on = bool(scheduler_states[scheduler_name][t])
+            pump_statuses.append(PumpStatus(id=actual_id, is_on=is_on, frequency=None))
 
         steps.append(
             Decision24Step(
                 timestamp=timestamp,
                 pumps=pump_statuses,
-                reason=interval_data.get("reason", "No reason provided"),
+                reason="this is reasoning by elias",  # Will be filled by AI
             )
         )
-
-    if len(steps) != 4:
-        raise Decision24PlanError(f"Expected 4 intervals from LLM, got {len(steps)}")
 
     return steps
 
 
-def _normalize_start_time(raw: datetime) -> datetime:
-    tz_aware = raw if raw.tzinfo else raw.replace(tzinfo=timezone.utc)
-    return tz_aware.astimezone(timezone.utc)
+def _add_ai_explanations(
+    schedule_steps: list[Decision24Step], solution: dict[str, Any]
+) -> list[Decision24Step]:
+    """Add AI-generated explanations to each interval in the schedule.
 
-
-def _build_hourly_prompt(
-    hour_start: datetime,
-    weekday: str,
-    pumps: list[PumpStatus],
-    previous_decisions: list[Decision24Step] | None = None,
-    rain_forecast: list[tuple[int, float]] | None = None,
-) -> str:
-    """Build a prompt for planning a single hour (4 intervals of 15 minutes)."""
-    pump_ids = [pump.id for pump in pumps]
-
-    prompt = f"""You are a helpful assistant that plans pump operations for a water pumping station.
-
-Current time: {hour_start.isoformat()}
-Weekday: {weekday}
-Available pumps: {', '.join(pump_ids)}
-
-Task: Plan the next 4 intervals (1 hour total, 15 minutes each).
-For each interval, decide which pumps should be ON or OFF, and provide a reason for your decision.
-"""
-
-    if rain_forecast:
-        prompt += "\n\nRain forecast for this hour:\n"
-        for minutes, intensity in rain_forecast:
-            prompt += f"- +{minutes} min: {intensity:.2f} (0=no rain, 1=heavy rain)\n"
-
-    if previous_decisions:
-        prompt += "\n\nPrevious decisions (last few intervals):\n"
-        for step in previous_decisions[-8:]:  # Last 8 intervals (2 hours)
-            pumps_status = ", ".join(
-                [f"{p.id}:{'ON' if p.is_on else 'OFF'}" for p in step.pumps]
-            )
-            prompt += f"- {step.timestamp.strftime('%H:%M')}: {pumps_status} ({step.reason})\n"
-
-    prompt += """
-Consider:
-- Avoid running all pumps simultaneously (high energy cost)
-- Distribute pump usage evenly to prevent wear
-- Maintain continuity with previous decisions when appropriate
-- Adjust pump operation based on rain forecast (more rain = more pumping needed)
-PUT EVERYTHING ON!
-"""
-
-    return prompt
-
-
-def _get_hour_rain_forecast(
-    rain_forecast: list[Any], hour: int
-) -> list[tuple[int, float]]:
-    """Extract rain forecast for a specific hour (4 intervals).
-
-    Args:
-        rain_forecast: List of RainForecast objects
-        hour: Hour index (0-23)
-
-    Returns:
-        List of (minutes_into_hour, intensity) tuples
+    Calls Vertex AI to provide human-readable reasoning for the optimized schedule.
     """
-    if not rain_forecast:
-        return []
+    # Build a summary of the schedule for context
+    summary_text = f"""Optimization Summary:
+- Engine: {solution['engine']}
+- Total Energy: {solution['total_energy']:.1f} kWh
+- Total Cost: €{solution['total_cost']:.2f}
+- Start Volume: {solution['start_volume']:.1f} m³
+- End Volume: {solution['end_volume']:.1f} m³
+- Drain Required: {solution['drain_required']}
+- Drain Reached: {solution['drain_reached']}
+- Constraint Violations: {', '.join(solution['constraint_violations']) if solution['constraint_violations'] else 'None'}
+"""
 
-    # Each hour has 4 intervals (15 min each)
-    start_interval = hour * 4
-    end_interval = start_interval + 4
+    # Sample a few intervals to explain (explaining all 96 would be too expensive)
+    # Select intervals at key points: start, mid, end, and a few transition points
+    intervals_to_explain = [0, 15, 31, 47, 63, 79, 95]
 
-    hour_data = []
-    for i in range(start_interval, min(end_interval, len(rain_forecast))):
-        if i < len(rain_forecast):
-            forecast_point = rain_forecast[i]
-            minutes_into_hour = (i - start_interval) * 15
-            hour_data.append((minutes_into_hour, forecast_point.intensity))
+    # Build prompt for AI
+    intervals_summary = []
+    for idx in intervals_to_explain:
+        step = schedule_steps[idx]
+        pumps_on = [p.id for p in step.pumps if p.is_on]
+        intervals_summary.append(
+            f"Interval {idx} ({step.timestamp.strftime('%H:%M')}): Pumps ON: {', '.join(pumps_on)}"
+        )
 
-    return hour_data
+    prompt = f"""You are an expert in wastewater pump scheduling. An optimization algorithm has created a 24-hour pump schedule.
+
+{summary_text}
+
+Here are some key intervals from the schedule:
+{chr(10).join(intervals_summary)}
+
+Task: Provide brief, clear explanations (1-2 sentences) for each of these intervals explaining why these specific pumps are running.
+Consider factors like:
+- Electricity pricing (cheaper at night)
+- Volume management (avoiding overflow/underflow)
+- Operational constraints (minimum on/off times)
+- Energy efficiency
+
+Respond with a JSON object mapping interval indices to explanations."""
+
+    schema = {
+        "type": "object",
+        "properties": {
+            "explanations": {
+                "type": "object",
+                "description": "Mapping of interval index to explanation text",
+                "additionalProperties": {"type": "string"},
+            }
+        },
+        "required": ["explanations"],
+    }
+
+    try:
+        result = generate_structured_json(prompt=prompt, schema=schema)
+        explanations = result.payload.get("explanations", {})
+
+        # Apply explanations to the specific intervals
+        for idx_str, explanation in explanations.items():
+            idx = int(idx_str)
+            if 0 <= idx < len(schedule_steps):
+                schedule_steps[idx].reason = explanation
+
+        # Fill in other intervals with a generic pattern-based explanation
+        for i, step in enumerate(schedule_steps):
+            if not step.reason:
+                # Use the closest explained interval's reasoning
+                closest_idx = min(intervals_to_explain, key=lambda x: abs(x - i))
+                closest_explanation = schedule_steps[closest_idx].reason
+                if closest_explanation:
+                    step.reason = closest_explanation
+                else:
+                    step.reason = "Optimized schedule balancing cost, volume constraints, and operational requirements"
+
+    except Exception as e:
+        logger.error(f"AI explanation generation failed: {e}")
+        # Fill with default generic reasons
+        for step in schedule_steps:
+            step.reason = "Optimized schedule based on electricity prices and operational constraints"
+
+    return schedule_steps
