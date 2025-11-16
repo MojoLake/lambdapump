@@ -142,7 +142,7 @@ export default function SimulationPage() {
 
                 {/* Action Buttons - Overlay */}
                 {schedule && (
-                  <div className="absolute top-4 right-4 z-10 flex flex-row gap-2 bg-slate-900/90 backdrop-blur-sm rounded-lg p-2">
+                  <div className="absolute top-2 right-4 z-10 flex flex-row gap-2 bg-slate-900/90 backdrop-blur-sm rounded-lg p-2">
                     <button
                       onClick={handleRestart}
                       className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
@@ -374,6 +374,7 @@ export default function SimulationPage() {
                       <DataChart
                         chartData={chartData}
                         currentTime={chartData[currentIndex]?.time}
+                        revealUpToIndex={currentIndex}
                       />
                     </div>
                     {/* Pump Count Chart */}
@@ -381,6 +382,7 @@ export default function SimulationPage() {
                       <PumpCountChart
                         chartData={chartData}
                         currentTime={chartData[currentIndex]?.time}
+                        revealUpToIndex={currentIndex}
                       />
                     </div>
                   </>
