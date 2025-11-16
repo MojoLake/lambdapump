@@ -121,6 +121,38 @@ export function usePumpSimulation(): UsePumpSimulationReturn {
       setIsLoading(true);
       setError(null);
 
+      // Check sessionStorage first for plan from Zeus page
+      const storedPlan = sessionStorage.getItem('decision24_plan');
+      if (storedPlan) {
+        try {
+          sessionStorage.removeItem('decision24_plan');
+          const plan = JSON.parse(storedPlan) as Decision24ResponseBody;
+          console.log('[usePumpSimulation] Loaded plan from sessionStorage', plan);
+          setPlanData(plan);
+
+          // Initialize pump states from first step
+          if (plan.plan.length > 0) {
+            const firstStep = plan.plan[0];
+            const initialStates = Array.from({ length: PUMP_COUNT }, (_, idx) => {
+              const pumpId = `pump_${idx + 1}`;
+              const command = firstStep.pumps.find((cmd) => cmd.id === pumpId);
+              return command?.is_on ?? false;
+            });
+            setPumpStates(initialStates);
+          }
+
+          setIsLoading(false);
+          return;
+        } catch (err) {
+          console.error(
+            '[usePumpSimulation] Failed to parse stored plan, falling back to fetch',
+            err
+          );
+          // Fall through to fetch logic
+        }
+      }
+
+      // Fallback: fetch plan from API
       const now = new Date();
       const weekday = WEEKDAY_CODES[now.getUTCDay()] ?? 'mon';
       const payload: Decision24RequestBody = {
@@ -131,6 +163,7 @@ export function usePumpSimulation(): UsePumpSimulationReturn {
           is_on: false,
           frequency: null,
         })),
+        rain_forecast: [],
       };
 
       try {

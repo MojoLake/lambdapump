@@ -70,6 +70,12 @@ export interface components {
              * @description Ordered list of pump statuses to plan for.
              */
             pumps: components["schemas"]["PumpStatus"][];
+            /**
+             * Rain Forecast
+             * @description Optional rain forecast for the planning period (96 intervals).
+             * @default []
+             */
+            rain_forecast: components["schemas"]["RainForecast"][];
         };
         /**
          * Decision24Response
@@ -152,6 +158,22 @@ export interface components {
              * @description Optional operating frequency when the pump is on
              */
             frequency?: number | null;
+        };
+        /**
+         * RainForecast
+         * @description Rain forecast data point.
+         */
+        RainForecast: {
+            /**
+             * Timestamp Minutes From Start
+             * @description Minutes from start of forecast (0-1425 for 24h in 15min intervals)
+             */
+            timestamp_minutes_from_start: number;
+            /**
+             * Intensity
+             * @description Rain intensity from 0 (no rain) to 1 (heavy rain)
+             */
+            intensity: number;
         };
         /** ValidationError */
         ValidationError: {

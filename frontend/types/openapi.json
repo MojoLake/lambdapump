@@ -101,6 +101,15 @@
             "type": "array",
             "title": "Pumps",
             "description": "Ordered list of pump statuses to plan for."
+          },
+          "rain_forecast": {
+            "items": {
+              "$ref": "#/components/schemas/RainForecast"
+            },
+            "type": "array",
+            "title": "Rain Forecast",
+            "description": "Optional rain forecast for the planning period (96 intervals).",
+            "default": []
           }
         },
         "type": "object",
@@ -234,6 +243,29 @@
         ],
         "title": "PumpStatus",
         "description": "State of an incoming pump from the decision request."
+      },
+      "RainForecast": {
+        "properties": {
+          "timestamp_minutes_from_start": {
+            "type": "integer",
+            "title": "Timestamp Minutes From Start",
+            "description": "Minutes from start of forecast (0-1425 for 24h in 15min intervals)"
+          },
+          "intensity": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Intensity",
+            "description": "Rain intensity from 0 (no rain) to 1 (heavy rain)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timestamp_minutes_from_start",
+          "intensity"
+        ],
+        "title": "RainForecast",
+        "description": "Rain forecast data point."
       },
       "ValidationError": {
         "properties": {

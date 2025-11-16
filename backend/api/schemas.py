@@ -27,6 +27,21 @@ class PumpStatus(BaseModel):
 WeekdayLiteral = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 
+class RainForecast(BaseModel):
+    """Rain forecast data point."""
+
+    timestamp_minutes_from_start: int = Field(
+        ...,
+        description="Minutes from start of forecast (0-1425 for 24h in 15min intervals)",
+    )
+    intensity: float = Field(
+        ...,
+        ge=0.0,
+        le=1.0,
+        description="Rain intensity from 0 (no rain) to 1 (heavy rain)",
+    )
+
+
 class Decision24Request(BaseModel):
     """Request payload for the /decision24 endpoint."""
 
@@ -39,6 +54,10 @@ class Decision24Request(BaseModel):
     pumps: list[PumpStatus] = Field(
         ...,
         description="Ordered list of pump statuses to plan for.",
+    )
+    rain_forecast: list[RainForecast] = Field(
+        default=[],
+        description="Optional rain forecast for the planning period (96 intervals).",
     )
 
 

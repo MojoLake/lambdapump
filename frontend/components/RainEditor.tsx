@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, PointerEvent } from 'react';
+import { useRef, useState, useEffect, PointerEvent } from 'react';
 
 export interface RainEditorProps {
   onValuesChange?: (values: number[]) => void;
@@ -11,6 +11,11 @@ export function RainEditor({ onValuesChange }: RainEditorProps) {
   const [isDrawing, setIsDrawing] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const lastIndexRef = useRef<number>(-1);
+
+  // Notify parent of value changes after state updates complete
+  useEffect(() => {
+    onValuesChange?.(values);
+  }, [values, onValuesChange]);
 
   const VIEWBOX_WIDTH = 800;
   const VIEWBOX_HEIGHT = 400;
@@ -62,7 +67,6 @@ export function RainEditor({ onValuesChange }: RainEditorProps) {
       }
 
       lastIndexRef.current = index;
-      onValuesChange?.(newValues);
       return newValues;
     });
   };
