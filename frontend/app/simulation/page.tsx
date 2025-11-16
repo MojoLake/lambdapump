@@ -102,7 +102,7 @@ export default function SimulationPage() {
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   {/* Lambda Logo */}
-                  <svg width="48" height="48" viewBox="0 0 48 48" className="drop-shadow-lg">
+                  {/* <svg width="48" height="48" viewBox="0 0 48 48" className="drop-shadow-lg">
                     <defs>
                       <linearGradient id="lambdaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stopColor="#06b6d4" />
@@ -118,49 +118,48 @@ export default function SimulationPage() {
                       strokeLinejoin="round"
                       className="drop-shadow-md"
                     />
-                  </svg>
-                  <h1 className="text-slate-100 text-4xl">λpump</h1>
-                </div>
-                {/* Money Saved and Action Buttons */}
-                <div className="flex items-center gap-4">
-                  {/* Money Saved Indicator */}
-                  <div className="flex flex-col items-end border-2 border-green-400 rounded-lg p-4 min-w-[200px]">
-                    <div className="text-green-400 text-sm font-medium mb-1">Money saved</div>
-                    <div className="text-green-400 text-3xl font-bold">
-                      {cumulativeMoneySaved >= 0
-                        ? `${cumulativeMoneySaved.toFixed(2)} €`
-                        : `-${Math.abs(cumulativeMoneySaved).toFixed(2)} €`}
-                    </div>
-                  </div>
-                  {/* Action Buttons */}
-                  {schedule && (
-                    <div className="flex flex-col gap-2">
-                      <button
-                        onClick={handleRestart}
-                        className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
-                      >
-                        <RotateCcw className="w-4 h-4" />
-                        Restart
-                      </button>
-                      <a
-                        href="/zeus"
-                        className="flex items-center gap-2 px-4 py-2 bg-cyan-600 !text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
-                      >
-                        <Pencil className="w-4 h-4" />
-                        Redraw
-                      </a>
-                    </div>
-                  )}
+                  </svg> */}
+                  {/* <h1 className="text-slate-100 text-4xl">λpump</h1> */}
                 </div>
               </div>
-              <p className="text-slate-400">
+              {/* <p className="text-slate-400">
                 Wastewater pump network - Dashboard for real-time monitoring and system control
-              </p>
+              </p> */}
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
               {/* Main Simulation Area */}
-              <div className="xl:col-span-2 bg-slate-900/50 rounded-lg border border-white/10 p-8">
+              <div className="xl:col-span-2 bg-slate-900/50 rounded-lg border border-white/10 p-8 relative">
+                {/* Money Saved Indicator - Overlay */}
+                <div className="absolute top-4 left-4 z-10 flex flex-col items-start border-2 border-green-400 rounded-lg p-4 min-w-[200px] bg-slate-900/90 backdrop-blur-sm">
+                  <div className="text-green-400 text-sm font-medium mb-1">Money saved</div>
+                  <div className="text-green-400 text-3xl font-bold">
+                    {cumulativeMoneySaved >= 0
+                      ? `${cumulativeMoneySaved.toFixed(2)} €`
+                      : `-${Math.abs(cumulativeMoneySaved).toFixed(2)} €`}
+                  </div>
+                </div>
+
+                {/* Action Buttons - Overlay */}
+                {schedule && (
+                  <div className="absolute top-4 left-[240px] z-10 flex flex-col gap-2 bg-slate-900/90 backdrop-blur-sm rounded-lg p-2">
+                    <button
+                      onClick={handleRestart}
+                      className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      Restart
+                    </button>
+                    <a
+                      href="/zeus"
+                      className="flex items-center gap-2 px-4 py-2 bg-cyan-600 !text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
+                    >
+                      <Pencil className="w-4 h-4" />
+                      Redraw
+                    </a>
+                  </div>
+                )}
+
                 {error && (
                   <div className="mb-4 p-4 bg-red-900/20 border border-red-500 rounded-lg text-red-400">
                     <div className="text-center">
@@ -370,22 +369,18 @@ export default function SimulationPage() {
                         </text>
                       </svg>
                     </div>
-
                     {/* Data Chart */}
                     <div className="mt-6">
                       <DataChart
                         chartData={chartData}
                         currentTime={chartData[currentIndex]?.time}
-                        revealUpToIndex={currentIndex}
                       />
                     </div>
-
                     {/* Pump Count Chart */}
                     <div className="mt-6">
                       <PumpCountChart
                         chartData={chartData}
                         currentTime={chartData[currentIndex]?.time}
-                        revealUpToIndex={currentIndex}
                       />
                     </div>
                   </>
@@ -430,7 +425,9 @@ export default function SimulationPage() {
                 </div>
 
                 {/* AI Decision Explanation */}
-                {schedule && <AIExplanationPanel explanation={schedule.reasoning} />}
+                {schedule && (
+                  <AIExplanationPanel explanation={schedule.plan[currentIndex]?.reason} />
+                )}
 
                 {/* Pump Control Panel */}
                 {schedule && <PumpControlPanel pumps={pumps} />}
