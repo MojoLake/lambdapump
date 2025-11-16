@@ -131,9 +131,11 @@ export default function SimulationPage() {
               {/* Main Simulation Area */}
               <div className="xl:col-span-2 bg-slate-900/50 rounded-lg border border-white/10 pt-8 px-8 pb-2 relative">
                 {/* Money Saved Indicator - Overlay */}
-                <div className="absolute top-4 left-4 z-10 flex flex-col items-start border-2 border-green-400 rounded-lg p-4 min-w-[200px] bg-slate-900/90 backdrop-blur-sm">
-                  <div className="text-green-400 text-sm font-medium mb-1">Money saved (24h)</div>
-                  <div className="text-green-400 text-3xl font-bold">
+                <div className="absolute top-4 left-4 z-10 flex flex-col items-start border-2 border-green-400 rounded-lg p-2 md:p-4 min-w-[160px] md:min-w-[200px] bg-slate-900/90 backdrop-blur-sm">
+                  <div className="text-green-400 text-xs md:text-sm font-medium mb-1">
+                    Money saved (24h)
+                  </div>
+                  <div className="text-green-400 text-xl md:text-3xl font-bold">
                     {cumulativeMoneySaved >= 0
                       ? `${cumulativeMoneySaved.toFixed(2)} €`
                       : `-${Math.abs(cumulativeMoneySaved).toFixed(2)} €`}
@@ -142,17 +144,17 @@ export default function SimulationPage() {
 
                 {/* Action Buttons - Overlay */}
                 {schedule && (
-                  <div className="absolute top-2 right-4 z-10 flex flex-row gap-2 bg-slate-900/90 backdrop-blur-sm rounded-lg p-2">
+                  <div className="absolute top-20 right-4 md:top-2 md:right-4 z-10 flex flex-col md:flex-row gap-2 bg-slate-900/90 backdrop-blur-sm rounded-lg p-2">
                     <button
                       onClick={handleRestart}
-                      className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
+                      className="flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 text-sm md:text-base bg-cyan-600 text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
                     >
                       <RotateCcw className="w-4 h-4" />
                       Restart
                     </button>
                     <a
                       href="/zeus"
-                      className="flex items-center gap-2 px-4 py-2 bg-cyan-600 !text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
+                      className="flex items-center gap-1 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 text-sm md:text-base bg-cyan-600 !text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
                     >
                       <Pencil className="w-4 h-4" />
                       Redraw
@@ -186,9 +188,10 @@ export default function SimulationPage() {
                     <div className="bg-slate-850 rounded-lg p-0 relative">
                       <svg
                         width="100%"
-                        height="500"
+                        height="400"
                         viewBox="0 0 1000 500"
-                        className="bg-slate-900 rounded"
+                        className="bg-slate-900 rounded md:h-[500px]"
+                        preserveAspectRatio="xMidYMid meet"
                       >
                         {/* F1 Inlet */}
                         <defs>

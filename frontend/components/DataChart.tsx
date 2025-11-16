@@ -52,7 +52,7 @@ export const DataChart: React.FC<DataChartProps> = ({
   const currentTimePoint = currentTime ? chartData.find((d) => d.time === currentTime) : undefined;
 
   return (
-    <div className="w-full" style={{ height: '180px', minHeight: '180px' }}>
+    <div className="w-full h-[200px] md:h-[180px]" style={{ minHeight: '180px' }}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={animatedData} margin={{ top: 10, right: 20, left: 20, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#475569" />

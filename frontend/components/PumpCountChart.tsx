@@ -47,7 +47,7 @@ export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: Pump
   }));
 
   return (
-    <div className="w-full" style={{ height: '180px', minHeight: '180px' }}>
+    <div className="w-full h-[200px] md:h-[180px]" style={{ minHeight: '180px' }}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={animatedData} margin={{ top: 10, right: 20, left: 20, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
@@ -62,7 +62,7 @@ export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: Pump
             stroke="#94a3b8"
             style={{ fontSize: '12px' }}
             tick={{ fill: '#94a3b8' }}
-            domain={[0, 8]}
+            domain={[0, 5]}
             label={{
               value: 'Active Pumps',
               angle: -90,
@@ -76,7 +76,7 @@ export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: Pump
             stroke="#94a3b8"
             style={{ fontSize: '12px' }}
             tick={false}
-            domain={[0, 8]}
+            domain={[0, 5]}
             label={{
               value: 'Active Pumps',
               angle: 90,
