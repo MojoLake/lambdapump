@@ -39,7 +39,6 @@ class Decision24PlanError(RuntimeError):
 
 def compute_decision24(request: Decision24Request) -> Decision24Response:
     """Return a validated 24 hour plan powered by optimization + AI explanations."""
-    logger.info(f"eliasss")
     start_time = _normalize_start_time(request.current_time)
     pumps = request.pumps
     rain_forecast = request.rain_forecast
@@ -125,7 +124,7 @@ def compute_decision24(request: Decision24Request) -> Decision24Response:
         FlowData(
             timestamp=start_time
             + timedelta(minutes=DECISION24_INTERVAL_MINUTES * (t + 1)),
-            flow=flow,  # * 3600,  # don't convert m³/s to m³/h
+            flow=flow,
         )
         for t, flow in enumerate(adjusted_inflow)
     ]
