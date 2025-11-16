@@ -16,6 +16,7 @@ interface ChartDataPoint {
   time: string;
   flow: number;
   price: number;
+  pumpCount: number;
 }
 
 interface DataChartProps {

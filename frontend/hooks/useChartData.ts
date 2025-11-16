@@ -25,6 +25,7 @@ export function useChartData(schedule: Schedule | null): UseChartDataReturn {
 
     const converted = schedule.flow_data.map((flowItem, idx) => {
       const priceItem = schedule.price_data[idx];
+      const planItem = schedule.plan?.[idx];
       const timestamp = new Date(flowItem.timestamp);
       const timeStr = timestamp.toLocaleTimeString('en-US', {
         hour: '2-digit',
@@ -32,10 +33,14 @@ export function useChartData(schedule: Schedule | null): UseChartDataReturn {
         hour12: false,
       });
 
+      // Count active pumps at this timestep
+      const pumpCount = planItem?.pumps?.filter((pump) => pump.is_on).length ?? 0;
+
       return {
         time: timeStr,
         flow: flowItem.flow,
         price: priceItem?.price ?? 0,
+        pumpCount,
       };
     });
 

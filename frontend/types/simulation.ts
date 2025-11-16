@@ -12,6 +12,7 @@ export interface ChartDataPoint {
   time: string;
   flow: number;
   price: number;
+  pumpCount: number;
 }
 
 export interface ScheduleStep {

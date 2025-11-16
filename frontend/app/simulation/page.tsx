@@ -5,6 +5,7 @@ import { WaterTank } from '@/components/WaterTank';
 import { Pump } from '@/components/Pump';
 import { PumpControlPanel } from '@/components/PumpControlPanel';
 import { DataChart } from '@/components/DataChart';
+import { PumpCountChart } from '@/components/PumpCountChart';
 import { RotateCcw } from 'lucide-react';
 import {
   smallPumpFlowRate,
@@ -341,6 +342,11 @@ export default function SimulationPage() {
               {/* Data Chart */}
               <div className="mt-6">
                 <DataChart chartData={chartData} currentTime={chartData[currentIndex]?.time} />
+              </div>
+
+              {/* Pump Count Chart */}
+              <div className="mt-6">
+                <PumpCountChart chartData={chartData} currentTime={chartData[currentIndex]?.time} />
               </div>
             </>
           )}
