@@ -132,7 +132,7 @@ export default function SimulationPage() {
               <div className="xl:col-span-2 bg-slate-900/50 rounded-lg border border-white/10 pt-8 px-8 pb-2 relative">
                 {/* Money Saved Indicator - Overlay */}
                 <div className="absolute top-4 left-4 z-10 flex flex-col items-start border-2 border-green-400 rounded-lg p-4 min-w-[200px] bg-slate-900/90 backdrop-blur-sm">
-                  <div className="text-green-400 text-sm font-medium mb-1">Money saved</div>
+                  <div className="text-green-400 text-sm font-medium mb-1">Money saved (24h)</div>
                   <div className="text-green-400 text-3xl font-bold">
                     {cumulativeMoneySaved >= 0
                       ? `${cumulativeMoneySaved.toFixed(2)} €`

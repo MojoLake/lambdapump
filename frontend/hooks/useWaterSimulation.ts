@@ -91,7 +91,7 @@ export function useWaterSimulation({
 
       // Calculate money saved: (2600 kW - totalActivePumpPower) * electricityPrice
       const totalActivePumpPower = pumps.reduce((sum, p) => sum + (p.active ? p.power : 0), 0);
-      const moneySavedPerInterval = (2600 - totalActivePumpPower) * electricityPrice; // / 4 / 2;
+      const moneySavedPerInterval = ((2600 - totalActivePumpPower) * electricityPrice) / 4 / 2; // / 4 / 2;
       setCumulativeMoneySaved((prev) => prev + moneySavedPerInterval);
     }, updateSpeed);
 
