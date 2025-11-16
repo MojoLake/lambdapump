@@ -67,7 +67,7 @@ export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: Pump
               value: 'Active Pumps',
               angle: -90,
               position: 'insideLeft',
-              style: { textAnchor: 'middle', fill: '#94a3b8', fontSize: '12px' },
+              style: { textAnchor: 'middle', fill: '#ef4444', fontSize: '12px' },
             }}
           />
           <YAxis
@@ -81,7 +81,7 @@ export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: Pump
               value: 'Active Pumps',
               angle: 90,
               position: 'insideRight',
-              style: { textAnchor: 'middle', fill: '#94a3b8', fontSize: '12px' },
+              style: { textAnchor: 'middle', fill: '#ef4444', fontSize: '12px' },
             }}
           />
           <Tooltip

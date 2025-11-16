@@ -71,7 +71,7 @@ export const DataChart: React.FC<DataChartProps> = ({
               value: 'Inflow',
               angle: -90,
               position: 'insideLeft',
-              style: { textAnchor: 'middle', fill: '#94a3b8', fontSize: '12px' },
+              style: { textAnchor: 'middle', fill: '#22d3ee', fontSize: '12px' },
             }}
           />
           <YAxis
@@ -84,7 +84,8 @@ export const DataChart: React.FC<DataChartProps> = ({
               value: 'Price (€/kWh)',
               angle: 90,
               position: 'insideRight',
-              style: { textAnchor: 'middle', fill: '#94a3b8', fontSize: '12px' },
+              dx: 15,
+              style: { textAnchor: 'middle', fill: '#ffff00', fontSize: '12px' },
             }}
           />
           <Tooltip
