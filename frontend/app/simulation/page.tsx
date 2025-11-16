@@ -134,7 +134,7 @@ export default function SimulationPage() {
                   </div>
                   {/* Action Buttons */}
                   {schedule && (
-                    <div className="flex gap-2">
+                    <div className="flex flex-col gap-2">
                       <button
                         onClick={handleRestart}
                         className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
