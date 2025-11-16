@@ -9,6 +9,7 @@ export interface RainEditorProps {
 export function RainEditor({ onValuesChange }: RainEditorProps) {
   const [values, setValues] = useState<number[]>(new Array(96).fill(0));
   const [isDrawing, setIsDrawing] = useState(false);
+  const [hasDrawn, setHasDrawn] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const lastIndexRef = useRef<number>(-1);
 
@@ -73,6 +74,7 @@ export function RainEditor({ onValuesChange }: RainEditorProps) {
 
   const handlePointerDown = (e: PointerEvent<SVGSVGElement>) => {
     setIsDrawing(true);
+    setHasDrawn(true);
     lastIndexRef.current = -1;
     if (svgRef.current) {
       svgRef.current.setPointerCapture(e.pointerId);
@@ -133,6 +135,31 @@ export function RainEditor({ onValuesChange }: RainEditorProps) {
     return lines;
   };
 
+  const generateHintPath = () => {
+    // Create a wavy sample path showing varied rain intensity
+    const points: string[] = [];
+    const segments = 96;
+
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments;
+      const x = t * VIEWBOX_WIDTH;
+
+      // Create an interesting rain pattern with multiple peaks
+      const wave1 = Math.sin(t * Math.PI * 2) * 0.15;
+      const wave2 = Math.sin(t * Math.PI * 4 + 1) * 0.1;
+      const wave3 = Math.sin(t * Math.PI * 1.5) * 0.2;
+
+      // Base intensity around 0.4-0.5 with variations
+      const intensity = 0.45 + wave1 + wave2 + wave3;
+      const clampedIntensity = Math.max(0.1, Math.min(0.8, intensity));
+
+      const y = VIEWBOX_HEIGHT - clampedIntensity * VIEWBOX_HEIGHT;
+      points.push(`${x},${y}`);
+    }
+
+    return `M ${points.join(' L ')}`;
+  };
+
   return (
     <div className="w-full">
       <div className="relative w-full rounded-2xl bg-gradient-to-br from-sky-500/40 via-slate-900 to-slate-950 p-[1px] shadow-xl shadow-sky-500/20 transition-transform duration-300 hover:scale-[1.01]">
@@ -156,6 +183,20 @@ export function RainEditor({ onValuesChange }: RainEditorProps) {
                 <stop offset="0%" stopColor="rgba(56,189,248,0.35)" />
                 <stop offset="100%" stopColor="rgba(15,23,42,0.2)" />
               </linearGradient>
+              <linearGradient id="hintTextGradient" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#7dd3fc" />
+                <stop offset="50%" stopColor="#e0f2fe" />
+                <stop offset="100%" stopColor="#a5b4fc" />
+              </linearGradient>
+              <style>
+                {`
+                  @keyframes dashAnimation {
+                    to {
+                      stroke-dashoffset: -100;
+                    }
+                  }
+                `}
+              </style>
             </defs>
 
             {/* Grid */}
@@ -186,6 +227,45 @@ export function RainEditor({ onValuesChange }: RainEditorProps) {
               className="text-slate-700"
               opacity="0.8"
             />
+
+            {/* Hint overlay - fades out after first draw */}
+            <g
+              opacity={hasDrawn ? 0 : 0.5}
+              style={{
+                transition: 'opacity 600ms ease-out',
+                pointerEvents: 'none',
+              }}
+            >
+              {/* Animated dotted hint path */}
+              <path
+                d={generateHintPath()}
+                fill="none"
+                stroke="#94a3b8"
+                strokeWidth="2.5"
+                strokeDasharray="8 6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{
+                  animation: 'dashAnimation 3s linear infinite',
+                }}
+              />
+
+              {/* "Draw your own" text */}
+              <text
+                x={VIEWBOX_WIDTH / 2}
+                y={50}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                style={{
+                  fontSize: '32px',
+                  fontWeight: '600',
+                  fill: 'url(#hintTextGradient)',
+                  letterSpacing: '0.05em',
+                }}
+              >
+                Draw your own
+              </text>
+            </g>
 
             {/* Data path */}
             <path

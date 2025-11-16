@@ -30,30 +30,29 @@ export const DataChart = React.memo(function DataChart({
   currentTime,
   currentIndex,
 }: DataChartProps) {
-  // Only show data up to current index (progressive reveal)
-  const visibleData = useMemo(() => {
-    return chartData.slice(0, currentIndex + 1);
-  }, [chartData, currentIndex]);
+  // Calculate clip width percentage for sweep reveal effect
+  const clipWidthPercent = useMemo(() => {
+    if (chartData.length === 0) return 0;
+    return ((currentIndex + 1) / chartData.length) * 100;
+  }, [chartData.length, currentIndex]);
 
-  // Get the full time range for fixed domain
-  const timeRange = useMemo(() => {
-    if (chartData.length === 0) return undefined;
-    return [chartData[0].time, chartData[chartData.length - 1].time];
-  }, [chartData]);
+  const clipPathId = 'dataChartClip';
 
   return (
     <div className="w-full" style={{ height: '180px', minHeight: '180px' }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={visibleData} margin={{ top: 10, right: 20, left: 20, bottom: 5 }}>
+        <LineChart data={chartData} margin={{ top: 10, right: 20, left: 20, bottom: 5 }}>
+          <defs>
+            <clipPath id={clipPathId}>
+              <rect x="0" y="0" width={`${clipWidthPercent}%`} height="100%" />
+            </clipPath>
+          </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
           <XAxis
             dataKey="time"
             stroke="#94a3b8"
             style={{ fontSize: '12px' }}
             tick={{ fill: '#94a3b8' }}
-            domain={timeRange}
-            type="category"
-            allowDataOverflow={true}
           />
           <YAxis
             yAxisId="left"
@@ -98,6 +97,7 @@ export const DataChart = React.memo(function DataChart({
             dot={false}
             name="Flow Rate"
             isAnimationActive={false}
+            clipPath={`url(#${clipPathId})`}
           />
           <Line
             type="monotone"
@@ -108,6 +108,7 @@ export const DataChart = React.memo(function DataChart({
             dot={false}
             name="Price (€/kWh)"
             isAnimationActive={false}
+            clipPath={`url(#${clipPathId})`}
           />
           {currentTime && (
             <ReferenceLine x={currentTime} yAxisId="left" stroke="#ffffff" strokeWidth={2} />
