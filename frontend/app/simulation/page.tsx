@@ -96,13 +96,13 @@ export default function SimulationPage() {
       {/* gradient frame around card */}
       <div className="w-full max-w-[1800px] rounded-3xl bg-gradient-to-br from-sky-500/40 via-slate-900 to-slate-950 p-[1px] shadow-xl shadow-sky-500/20">
         <Card className="rounded-3xl bg-slate-950/85 border border-white/10 backdrop-blur-xl">
-          <CardContent className="p-6 md:p-8 space-y-6">
+          <CardContent className="pt-4 px-6 pb-6 md:pt-4 md:px-8 md:pb-8 space-y-6">
             {/* Header */}
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  {/* Lambda Logo */}
-                  {/* <svg width="48" height="48" viewBox="0 0 48 48" className="drop-shadow-lg">
+            {/* <div className="flex flex-col gap-2"> */}
+            {/* <div className="flex items-center justify-between gap-4"> */}
+            {/* <div className="flex items-center gap-4"> */}
+            {/* Lambda Logo */}
+            {/* <svg width="48" height="48" viewBox="0 0 48 48" className="drop-shadow-lg">
                     <defs>
                       <linearGradient id="lambdaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stopColor="#06b6d4" />
@@ -119,17 +119,17 @@ export default function SimulationPage() {
                       className="drop-shadow-md"
                     />
                   </svg> */}
-                  {/* <h1 className="text-slate-100 text-4xl">λpump</h1> */}
-                </div>
-              </div>
-              {/* <p className="text-slate-400">
+            {/* <h1 className="text-slate-100 text-4xl">λpump</h1> */}
+            {/* </div> */}
+            {/* </div> */}
+            {/* <p className="text-slate-400">
                 Wastewater pump network - Dashboard for real-time monitoring and system control
               </p> */}
-            </div>
+            {/* </div> */}
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
               {/* Main Simulation Area */}
-              <div className="xl:col-span-2 bg-slate-900/50 rounded-lg border border-white/10 p-8 relative">
+              <div className="xl:col-span-2 bg-slate-900/50 rounded-lg border border-white/10 pt-8 px-8 pb-2 relative">
                 {/* Money Saved Indicator - Overlay */}
                 <div className="absolute top-4 left-4 z-10 flex flex-col items-start border-2 border-green-400 rounded-lg p-4 min-w-[200px] bg-slate-900/90 backdrop-blur-sm">
                   <div className="text-green-400 text-sm font-medium mb-1">Money saved</div>
@@ -142,7 +142,7 @@ export default function SimulationPage() {
 
                 {/* Action Buttons - Overlay */}
                 {schedule && (
-                  <div className="absolute top-4 left-[240px] z-10 flex flex-col gap-2 bg-slate-900/90 backdrop-blur-sm rounded-lg p-2">
+                  <div className="absolute top-4 right-4 z-10 flex flex-row gap-2 bg-slate-900/90 backdrop-blur-sm rounded-lg p-2">
                     <button
                       onClick={handleRestart}
                       className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90"
