@@ -283,6 +283,7 @@ Task: Provide 2-3 concise sentences explaining WHY this pumping schedule is bene
 Be specific about the value delivered. Avoid describing HOW the algorithm works or implementation details.
 
 Write in a clear, professional tone suitable for facility operators.
+Comment specifically about one or two interesting events, where many pumps were on or off.
 
 Respond with a JSON object containing your explanation."""
 

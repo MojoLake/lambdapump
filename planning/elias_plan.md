@@ -1,9 +1,8 @@
-Just get something working.
+What do we want to do now?
 
-1. frontend <-> backend
-2. frontend reads the data and changes something visual
-3. backend does something a bit smarter
-4. backend improves even more
-5. make the frontend visuals better!
-6. check if api calls can be made at the same time (is it async or not)
-7. make deployment trivial
+- Make the backend send the flow data.
+  - also the electricity data
+- Make the simulation page's design more aligned with the rest of the design.
+- Make the graph be "revealed"
+- magical constant for the user's rain.
+-
