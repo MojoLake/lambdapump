@@ -239,7 +239,8 @@ def add_rain_to_inflow(base_inflow: np.ndarray, rain_forecast: list[Any]) -> np.
     # Convert rain intensity to inflow contribution
     # Assuming intensity 1.0 = heavy rain adds some percentage to base inflow
     # This is a simple heuristic - adjust multiplier as needed
-    RAIN_MULTIPLIER = 0.5  # intensity 1.0 adds 50% to base inflow
+    # RAIN_MULTIPLIER = 0.5  # intensity 1.0 adds 50% to base inflow
+    RAIN_MULTIPLIER = 10.0  # intensity 1.0 adds 100% to base inflow
 
     for forecast_point in rain_forecast:
         # Get interval index from timestamp

@@ -123,7 +123,7 @@ def compute_decision24(request: Decision24Request) -> Decision24Response:
         FlowData(
             timestamp=start_time
             + timedelta(minutes=DECISION24_INTERVAL_MINUTES * (t + 1)),
-            flow=flow,  # * 3600,  # don't convert m³/s to m³/h for now
+            flow=flow,  # * 3600,  # don't convert m³/s to m³/h
         )
         for t, flow in enumerate(adjusted_inflow)
     ]
