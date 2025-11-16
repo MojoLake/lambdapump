@@ -1,6 +1,9 @@
 """API routes for the backend scaffold."""
 
+from pathlib import Path
+
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
 
 from api.schemas import (
     Decision24Request,
@@ -33,3 +36,20 @@ def post_decision24(request: Decision24Request) -> Decision24Response:
         return compute_decision24(request)
     except Decision24PlanError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.get(
+    "/documents/TechSpec.pdf",
+    tags=["Documents"],
+    summary="Serve technical specification PDF",
+)
+def get_tech_spec_pdf():
+    """Return the TechSpec.pdf document."""
+    pdf_path = Path(__file__).parent.parent.parent / "TechSpec.pdf"
+    if not pdf_path.exists():
+        raise HTTPException(status_code=404, detail="PDF not found")
+    return FileResponse(
+        path=pdf_path,
+        media_type="application/pdf",
+        filename="TechSpec.pdf",
+    )
