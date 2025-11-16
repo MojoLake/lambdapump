@@ -370,7 +370,7 @@ export default function SimulationPage() {
                       </svg>
                     </div>
                     {/* Data Chart */}
-                    <div className="mt-6">
+                    <div className="mt-2">
                       <DataChart
                         chartData={chartData}
                         currentTime={chartData[currentIndex]?.time}
@@ -378,7 +378,7 @@ export default function SimulationPage() {
                       />
                     </div>
                     {/* Pump Count Chart */}
-                    <div className="mt-6">
+                    <div className="mt-2">
                       <PumpCountChart
                         chartData={chartData}
                         currentTime={chartData[currentIndex]?.time}
