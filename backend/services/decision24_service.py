@@ -230,7 +230,6 @@ def _generate_plan_reasoning(
     """
     # Build optimization summary
     summary_text = f"""Optimization Summary:
-- Engine: {solution['engine']}
 - Total Energy: {solution['total_energy']:.1f} kWh
 - Total Cost: €{solution['total_cost']:.2f}
 - Start Volume: {solution['start_volume']:.1f} m³
