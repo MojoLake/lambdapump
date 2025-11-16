@@ -81,14 +81,14 @@ export default function ZeusPage() {
               {/* Title */}
               <div className="text-center space-y-3">
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight bg-gradient-to-r from-sky-300 via-slate-50 to-indigo-300 bg-clip-text text-transparent">
-                  Hello, Zeus
+                  Hello, Zeus.
                 </h1>
               </div>
 
               {/* Subtitle */}
               <div className="text-center">
                 <p className="text-lg md:text-2xl text-slate-200">
-                  Choose the rain intensities for tomorrow
+                  Draw the rain intensities for tomorrow.
                 </p>
               </div>
 
