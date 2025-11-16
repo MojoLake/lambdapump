@@ -95,3 +95,30 @@ class Decision24Response(BaseModel):
     reasoning: str = Field(
         ..., description="AI-generated reasoning for the entire 24h plan."
     )
+
+
+class OPCUAPumpStateResponse(BaseModel):
+    """OPC UA pump state response."""
+
+    pump_id: str = Field(..., description="Pump identifier")
+    is_on: bool = Field(..., description="Whether the pump is on")
+    frequency: float = Field(..., description="Operating frequency in Hz")
+    flow_rate: float = Field(..., description="Flow rate in m³/h")
+    power_consumption: float = Field(..., description="Power consumption in kW")
+    runtime_hours: float = Field(..., description="Total runtime hours")
+    status: str = Field(..., description="Pump status text")
+
+
+class OPCUAControlRequest(BaseModel):
+    """Request to control a pump via OPC UA."""
+
+    pump_id: str = Field(..., description="Pump identifier (S1, S2, L1-L6)")
+    action: Literal["start", "stop"] = Field(..., description="Control action")
+
+
+class OPCUAControlResponse(BaseModel):
+    """Response from OPC UA control operation."""
+
+    success: bool = Field(..., description="Whether the operation succeeded")
+    message: str = Field(..., description="Result message")
+    pump_id: str = Field(..., description="Pump identifier")

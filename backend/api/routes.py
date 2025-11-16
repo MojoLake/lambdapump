@@ -9,8 +9,11 @@ from api.schemas import (
     Decision24Request,
     Decision24Response,
     HealthResponse,
+    OPCUAControlRequest,
+    OPCUAControlResponse,
+    OPCUAPumpStateResponse,
 )
-from config import APP_VERSION, HEALTH_DETAIL
+from config import APP_VERSION, HEALTH_DETAIL, OPCUA_ENABLED
 from services.decision24_service import Decision24PlanError, compute_decision24
 
 router = APIRouter()
@@ -53,3 +56,59 @@ def get_tech_spec_pdf():
         media_type="application/pdf",
         filename="TechSpec.pdf",
     )
+
+
+@router.get(
+    "/opcua/pump/{pump_id}",
+    response_model=OPCUAPumpStateResponse,
+    tags=["OPC UA"],
+    summary="Get pump state from OPC UA server",
+)
+async def get_opcua_pump_state(pump_id: str) -> OPCUAPumpStateResponse:
+    """Get current pump state from the OPC UA server."""
+    if not OPCUA_ENABLED:
+        raise HTTPException(status_code=503, detail="OPC UA server is disabled")
+
+    from services.opcua_server import get_opcua_server
+
+    try:
+        server = await get_opcua_server()
+        state = await server.get_pump_state(pump_id)
+        if state is None:
+            raise HTTPException(status_code=404, detail=f"Pump {pump_id} not found")
+        return OPCUAPumpStateResponse(**state)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.post(
+    "/opcua/control",
+    response_model=OPCUAControlResponse,
+    tags=["OPC UA"],
+    summary="Control pump via OPC UA",
+)
+async def control_pump_opcua(request: OPCUAControlRequest) -> OPCUAControlResponse:
+    """Control a pump via the OPC UA server."""
+    if not OPCUA_ENABLED:
+        raise HTTPException(status_code=503, detail="OPC UA server is disabled")
+
+    from services.opcua_server import get_opcua_server
+
+    try:
+        server = await get_opcua_server()
+
+        # Update pump state based on action
+        if request.action == "start":
+            await server.update_pump_state(request.pump_id, is_on=True)
+            message = f"Pump {request.pump_id} started successfully"
+        else:  # stop
+            await server.update_pump_state(request.pump_id, is_on=False)
+            message = f"Pump {request.pump_id} stopped successfully"
+
+        return OPCUAControlResponse(
+            success=True, message=message, pump_id=request.pump_id
+        )
+    except Exception as exc:
+        return OPCUAControlResponse(
+            success=False, message=str(exc), pump_id=request.pump_id
+        )

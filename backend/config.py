@@ -28,6 +28,11 @@ SCHEDULER_DAY_INDEX = 0
 SCHEDULER_USE_MILP = False
 SCHEDULER_MILP_TIMEOUT = 60
 
+# OPC UA server configuration
+OPCUA_ENABLED = os.getenv("OPCUA_ENABLED", "true").lower() == "true"
+OPCUA_ENDPOINT = os.getenv("OPCUA_ENDPOINT", "opc.tcp://0.0.0.0:4840/lambdapump/server/")
+OPCUA_NAMESPACE = os.getenv("OPCUA_NAMESPACE", "http://lambdapump.example.org")
+
 VERTEX_AI_API_KEY = os.getenv("VERTEX_AI_API_KEY")
 if not VERTEX_AI_API_KEY:
     raise RuntimeError("VERTEX_AI_API_KEY is missing. Add it to .env or the shell env.")
