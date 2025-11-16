@@ -22,13 +22,34 @@ interface ChartDataPoint {
 interface PumpCountChartProps {
   chartData: ChartDataPoint[];
   currentTime?: string;
+  /** Optional: reveal data up to this index for animation sync */
+  revealUpToIndex?: number;
 }
 
-export function PumpCountChart({ chartData, currentTime }: PumpCountChartProps) {
+// Same shape, but pumpCount can be null while revealing
+type AnimatedChartDataPoint = {
+  time: string;
+  flow: number;
+  price: number;
+  pumpCount: number | null;
+};
+
+export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: PumpCountChartProps) {
+  // Use revealUpToIndex if provided, otherwise show all data
+  const effectiveRevealIndex = revealUpToIndex !== undefined ? revealUpToIndex + 1 : chartData.length;
+
+  // Derive animated data from effectiveRevealIndex
+  const animatedData: AnimatedChartDataPoint[] = chartData.map((d, idx) => ({
+    time: d.time,
+    flow: d.flow,
+    price: d.price,
+    pumpCount: idx < effectiveRevealIndex ? d.pumpCount : null,
+  }));
+
   return (
     <div className="w-full" style={{ height: '180px', minHeight: '180px' }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={chartData} margin={{ top: 10, right: 20, left: 20, bottom: 5 }}>
+        <LineChart data={animatedData} margin={{ top: 10, right: 20, left: 20, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
           <XAxis
             dataKey="time"
@@ -63,6 +84,8 @@ export function PumpCountChart({ chartData, currentTime }: PumpCountChartProps) 
             stroke="#ef4444"
             strokeWidth={2}
             dot={false}
+            isAnimationActive={false}
+            connectNulls={false}
             name="Active Pumps"
           />
           {currentTime && (

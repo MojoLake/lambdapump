@@ -6,29 +6,55 @@ import {
   Line,
   XAxis,
   YAxis,
+  Tooltip,
   CartesianGrid,
   ResponsiveContainer,
-  Tooltip,
   ReferenceLine,
 } from 'recharts';
 
-interface ChartDataPoint {
+export interface ChartDataPoint {
   time: string;
   flow: number;
   price: number;
   pumpCount: number;
 }
 
-interface DataChartProps {
+export interface DataChartProps {
   chartData: ChartDataPoint[];
   currentTime?: string;
+  /** Optional: reveal data up to this index for animation sync */
+  revealUpToIndex?: number;
 }
 
-export function DataChart({ chartData, currentTime }: DataChartProps) {
+// Same shape, but numbers can be null while revealing
+type AnimatedChartDataPoint = {
+  time: string;
+  flow: number | null;
+  price: number | null;
+};
+
+export const DataChart: React.FC<DataChartProps> = ({
+  chartData,
+  currentTime,
+  revealUpToIndex,
+}) => {
+  // Use revealUpToIndex if provided, otherwise show all data
+  const effectiveRevealIndex =
+    revealUpToIndex !== undefined ? revealUpToIndex + 1 : chartData.length;
+
+  // Derive animated data from effectiveRevealIndex
+  const animatedData: AnimatedChartDataPoint[] = chartData.map((d, idx) => ({
+    time: d.time,
+    flow: idx < effectiveRevealIndex ? d.flow : null,
+    price: idx < effectiveRevealIndex ? d.price : null,
+  }));
+
+  const currentTimePoint = currentTime ? chartData.find((d) => d.time === currentTime) : undefined;
+
   return (
     <div className="w-full" style={{ height: '180px', minHeight: '180px' }}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={chartData} margin={{ top: 10, right: 20, left: 20, bottom: 5 }}>
+        <LineChart data={animatedData} margin={{ top: 10, right: 20, left: 20, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
           <XAxis
             dataKey="time"
@@ -70,6 +96,14 @@ export function DataChart({ chartData, currentTime }: DataChartProps) {
             }}
             cursor={{ stroke: '#475569' }}
           />
+          {currentTimePoint && (
+            <ReferenceLine
+              x={currentTimePoint.time}
+              yAxisId="left"
+              stroke="#ffffff"
+              strokeWidth={2}
+            />
+          )}
           <Line
             type="monotone"
             dataKey="flow"
@@ -77,6 +111,8 @@ export function DataChart({ chartData, currentTime }: DataChartProps) {
             stroke="#22d3ee"
             strokeWidth={2}
             dot={false}
+            isAnimationActive={false}
+            connectNulls={false}
             name="Flow Rate"
           />
           <Line
@@ -86,13 +122,12 @@ export function DataChart({ chartData, currentTime }: DataChartProps) {
             stroke="#ffff00"
             strokeWidth={2}
             dot={false}
+            isAnimationActive={false}
+            connectNulls={false}
             name="Price (€/kWh)"
           />
-          {currentTime && (
-            <ReferenceLine x={currentTime} yAxisId="left" stroke="#ffffff" strokeWidth={2} />
-          )}
         </LineChart>
       </ResponsiveContainer>
     </div>
   );
-}
+};

@@ -376,6 +376,7 @@ export default function SimulationPage() {
                       <DataChart
                         chartData={chartData}
                         currentTime={chartData[currentIndex]?.time}
+                        revealUpToIndex={currentIndex}
                       />
                     </div>
 
@@ -384,6 +385,7 @@ export default function SimulationPage() {
                       <PumpCountChart
                         chartData={chartData}
                         currentTime={chartData[currentIndex]?.time}
+                        revealUpToIndex={currentIndex}
                       />
                     </div>
                   </>
