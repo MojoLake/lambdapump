@@ -58,6 +58,7 @@ export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: Pump
             tick={{ fill: '#94a3b8' }}
           />
           <YAxis
+            yAxisId="left"
             stroke="#94a3b8"
             style={{ fontSize: '12px' }}
             tick={{ fill: '#94a3b8' }}
@@ -66,6 +67,20 @@ export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: Pump
               value: 'Active Pumps',
               angle: -90,
               position: 'insideLeft',
+              style: { textAnchor: 'middle', fill: '#94a3b8', fontSize: '12px' },
+            }}
+          />
+          <YAxis
+            yAxisId="right"
+            orientation="right"
+            stroke="#94a3b8"
+            style={{ fontSize: '12px' }}
+            tick={false}
+            domain={[0, 8]}
+            label={{
+              value: 'Active Pumps',
+              angle: 90,
+              position: 'insideRight',
               style: { textAnchor: 'middle', fill: '#94a3b8', fontSize: '12px' },
             }}
           />
@@ -81,6 +96,7 @@ export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: Pump
           <Line
             type="monotone"
             dataKey="pumpCount"
+            yAxisId="left"
             stroke="#ef4444"
             strokeWidth={2}
             dot={false}
@@ -89,7 +105,7 @@ export function PumpCountChart({ chartData, currentTime, revealUpToIndex }: Pump
             name="Active Pumps"
           />
           {currentTime && (
-            <ReferenceLine x={currentTime} stroke="#ffffff" strokeWidth={2} />
+            <ReferenceLine x={currentTime} yAxisId="left" stroke="#ffffff" strokeWidth={2} />
           )}
         </LineChart>
       </ResponsiveContainer>
