@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,9 +9,23 @@ import UnicornScene from 'unicornstudio-react/next';
 export default function LandingPage() {
   const router = useRouter();
 
-  const handleEnterSimulation = () => {
+  const handleEnterSimulation = useCallback(() => {
     router.push('/zeus');
-  };
+  }, [router]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        handleEnterSimulation();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [handleEnterSimulation]);
 
   return (
     <>

@@ -7,36 +7,21 @@ interface SimulationOverlayProps {
 }
 
 export function SimulationOverlay({ onCancel }: SimulationOverlayProps) {
-  const [lightningFlash, setLightningFlash] = useState(false);
   const [dots, setDots] = useState('');
 
   useEffect(() => {
-    // Random lightning flashes
-    const flashInterval = setInterval(() => {
-      if (Math.random() > 0.7) {
-        setLightningFlash(true);
-        setTimeout(() => setLightningFlash(false), 150);
-      }
-    }, 2000);
-
     // Animated dots
     const dotsInterval = setInterval(() => {
       setDots((prev) => (prev.length >= 3 ? '' : prev + '.'));
     }, 500);
 
     return () => {
-      clearInterval(flashInterval);
       clearInterval(dotsInterval);
     };
   }, []);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-md">
-      {/* Lightning flash effect */}
-      {lightningFlash && (
-        <div className="absolute inset-0 bg-sky-300/30 pointer-events-none animate-pulse" />
-      )}
-
       {/* Animated background glows */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-sky-500/20 blur-3xl animate-pulse" />
