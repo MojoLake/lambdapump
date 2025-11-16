@@ -24,6 +24,7 @@ const createMockPlan = () => ({
         { id: 'pump_7', is_on: false, frequency: null },
         { id: 'pump_8', is_on: false, frequency: null },
       ],
+      reason: 'Test reason 1',
     },
     {
       timestamp: '2024-05-01T08:15:00Z',
@@ -37,6 +38,7 @@ const createMockPlan = () => ({
         { id: 'pump_7', is_on: false, frequency: null },
         { id: 'pump_8', is_on: false, frequency: null },
       ],
+      reason: 'Test reason 2',
     },
     {
       timestamp: '2024-05-01T08:30:00Z',
@@ -50,20 +52,19 @@ const createMockPlan = () => ({
         { id: 'pump_7', is_on: false, frequency: null },
         { id: 'pump_8', is_on: false, frequency: null },
       ],
+      reason: 'Test reason 3',
     },
   ],
-  metadata: {
-    weekday: 'mon',
-    timezone: 'UTC+02:00',
-    heuristic_version: 'v1.0',
-    plan_version: 'v1.0',
-    pump_ids: ['pump_1', 'pump_2', 'pump_3', 'pump_4', 'pump_5', 'pump_6', 'pump_7', 'pump_8'],
-    assumptions: [],
-    token_usage: null,
-    flow_forecast_sample: [],
-    electricity_price_sample: [],
-    notes: null,
-  },
+  flow_data: [
+    { timestamp: '2024-05-01T08:00:00Z', flow: 1500 },
+    { timestamp: '2024-05-01T08:15:00Z', flow: 1600 },
+    { timestamp: '2024-05-01T08:30:00Z', flow: 1550 },
+  ],
+  price_data: [
+    { timestamp: '2024-05-01T08:00:00Z', price: 0.05 },
+    { timestamp: '2024-05-01T08:15:00Z', price: 0.06 },
+    { timestamp: '2024-05-01T08:30:00Z', price: 0.055 },
+  ],
 });
 
 afterEach(() => {

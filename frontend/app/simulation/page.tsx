@@ -5,8 +5,7 @@ import { WaterTank } from '@/components/WaterTank';
 import { Pump } from '@/components/Pump';
 import { PumpControlPanel } from '@/components/PumpControlPanel';
 import { DataChart } from '@/components/DataChart';
-import { RotateCcw, Zap } from 'lucide-react';
-import { fetchDecision24Plan, type Decision24RequestBody } from '@/lib/apiClient';
+import { RotateCcw } from 'lucide-react';
 import {
   smallPumpFlowRate,
   largePumpFlowRate,
@@ -21,7 +20,6 @@ import { useWaterSimulation } from '@/hooks/useWaterSimulation';
 export default function SimulationPage() {
   // State for backend schedule
   const [schedule, setSchedule] = useState<Schedule | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Pump state
@@ -40,34 +38,23 @@ export default function SimulationPage() {
     schedule,
   });
 
-  // Fetch optimization from backend
-  const handleStartOptimization = async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const request: Decision24RequestBody = {
-        current_time: new Date().toISOString(),
-        weekday: 'mon',
-        pumps: pumps.map((p) => ({
-          id: p.id,
-          is_on: p.active,
-          frequency: null,
-        })),
-        rain_forecast: [],
-      };
-
-      const response = await fetchDecision24Plan(request);
-      setSchedule(response);
-      setCurrentIndex(0);
-      resetSimulation();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch optimization');
-      console.error('Optimization error:', err);
-    } finally {
-      setIsLoading(false);
+  // Load schedule from sessionStorage on mount
+  useEffect(() => {
+    const storedData = sessionStorage.getItem('decision24_plan');
+    if (storedData) {
+      try {
+        const parsedSchedule = JSON.parse(storedData);
+        setSchedule(parsedSchedule);
+        setCurrentIndex(0);
+      } catch (err) {
+        setError('Failed to load simulation data');
+        console.error('Error loading simulation data:', err);
+      }
+    } else {
+      setError('No simulation data found. Please start from Zeus page.');
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Update pump activation based on schedule
   useEffect(() => {
@@ -143,16 +130,6 @@ export default function SimulationPage() {
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-slate-200">System Visualization</h2>
             <div className="flex gap-2">
-              {!schedule && (
-                <button
-                  onClick={handleStartOptimization}
-                  disabled={isLoading}
-                  className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg transition-all duration-200 font-medium cursor-pointer shadow-md hover:bg-cyan-500 hover:shadow-xl hover:brightness-110 active:brightness-90 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <Zap className="w-4 h-4" />
-                  {isLoading ? 'Optimizing...' : 'Start Optimization'}
-                </button>
-              )}
               {schedule && (
                 <button
                   onClick={handleRestart}
@@ -167,15 +144,20 @@ export default function SimulationPage() {
 
           {error && (
             <div className="mb-4 p-4 bg-red-900/20 border border-red-500 rounded-lg text-red-400">
-              {error}
+              <div className="text-center">
+                <p className="mb-2">{error}</p>
+                <a href="/zeus" className="text-cyan-400 hover:text-cyan-300 underline">
+                  Go to Zeus page
+                </a>
+              </div>
             </div>
           )}
 
-          {!schedule && !isLoading && (
+          {!schedule && !error && (
             <div className="flex items-center justify-center h-96 text-slate-400">
               <div className="text-center">
-                <Zap className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                <p>Click &quot;Start Optimization&quot; to begin simulation</p>
+                <RotateCcw className="w-16 h-16 mx-auto mb-4 opacity-50 animate-spin" />
+                <p>Loading simulation data...</p>
               </div>
             </div>
           )}

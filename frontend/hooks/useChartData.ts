@@ -16,19 +16,35 @@ export function useChartData(schedule: Schedule | null): UseChartDataReturn {
   const [electricityPrice, setElectricityPrice] = useState(50);
   const [inflow, setInflow] = useState(30); // m^3/h
 
-  // Load chart data on mount
+  // Extract chart data from schedule
   useEffect(() => {
-    fetch('/data/sample_time_series.json')
-      .then((res) => res.json())
-      .then((data) => {
-        setChartData(data);
-        if (data.length > 0) {
-          setInflow(data[0].flow);
-          setElectricityPrice(data[0].price);
-        }
-      })
-      .catch((err) => console.error('Failed to load chart data:', err));
-  }, []);
+    if (!schedule || !schedule.flow_data || !schedule.price_data) {
+      setChartData([]);
+      return;
+    }
+
+    const converted = schedule.flow_data.map((flowItem, idx) => {
+      const priceItem = schedule.price_data[idx];
+      const timestamp = new Date(flowItem.timestamp);
+      const timeStr = timestamp.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      });
+
+      return {
+        time: timeStr,
+        flow: flowItem.flow,
+        price: priceItem?.price ?? 0,
+      };
+    });
+
+    setChartData(converted);
+    if (converted.length > 0) {
+      setInflow(converted[0].flow);
+      setElectricityPrice(converted[0].price);
+    }
+  }, [schedule]);
 
   // Chart animation logic
   useEffect(() => {
@@ -64,4 +80,3 @@ export function useChartData(schedule: Schedule | null): UseChartDataReturn {
     setCurrentIndex,
   };
 }
-

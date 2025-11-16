@@ -130,11 +130,29 @@
             "type": "array",
             "title": "Plan",
             "description": "Ordered collection of 96 steps covering 24 hours."
+          },
+          "flow_data": {
+            "items": {
+              "$ref": "#/components/schemas/FlowData"
+            },
+            "type": "array",
+            "title": "Flow Data",
+            "description": "Flow data for the 24 hours."
+          },
+          "price_data": {
+            "items": {
+              "$ref": "#/components/schemas/PriceData"
+            },
+            "type": "array",
+            "title": "Price Data",
+            "description": "Price data for the 24 hours."
           }
         },
         "type": "object",
         "required": [
-          "plan"
+          "plan",
+          "flow_data",
+          "price_data"
         ],
         "title": "Decision24Response",
         "description": "Response payload for the /decision24 endpoint."
@@ -169,6 +187,28 @@
         ],
         "title": "Decision24Step",
         "description": "Single 15-minute interval pump statuses for the 24h plan."
+      },
+      "FlowData": {
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp",
+            "description": "Timestamp of the interval in UTC."
+          },
+          "flow": {
+            "type": "number",
+            "title": "Flow",
+            "description": "Flow in m\u00b3/h."
+          }
+        },
+        "type": "object",
+        "required": [
+          "timestamp",
+          "flow"
+        ],
+        "title": "FlowData",
+        "description": "Flow data for a 15-minute interval."
       },
       "HTTPValidationError": {
         "properties": {
@@ -210,6 +250,28 @@
         ],
         "title": "HealthResponse",
         "description": "Response payload for the healthcheck endpoint."
+      },
+      "PriceData": {
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp",
+            "description": "Timestamp of the interval in UTC."
+          },
+          "price": {
+            "type": "number",
+            "title": "Price",
+            "description": "Price in \u20ac/kWh."
+          }
+        },
+        "type": "object",
+        "required": [
+          "timestamp",
+          "price"
+        ],
+        "title": "PriceData",
+        "description": "Price data for a 15-minute interval."
       },
       "PumpStatus": {
         "properties": {

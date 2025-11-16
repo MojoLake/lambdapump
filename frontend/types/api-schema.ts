@@ -87,6 +87,16 @@ export interface components {
              * @description Ordered collection of 96 steps covering 24 hours.
              */
             plan: components["schemas"]["Decision24Step"][];
+            /**
+             * Flow Data
+             * @description Flow data for the 24 hours.
+             */
+            flow_data: components["schemas"]["FlowData"][];
+            /**
+             * Price Data
+             * @description Price data for the 24 hours.
+             */
+            price_data: components["schemas"]["PriceData"][];
         };
         /**
          * Decision24Step
@@ -109,6 +119,23 @@ export interface components {
              * @description Reason for the pump statuses.
              */
             reason: string;
+        };
+        /**
+         * FlowData
+         * @description Flow data for a 15-minute interval.
+         */
+        FlowData: {
+            /**
+             * Timestamp
+             * Format: date-time
+             * @description Timestamp of the interval in UTC.
+             */
+            timestamp: string;
+            /**
+             * Flow
+             * @description Flow in m³/h.
+             */
+            flow: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -137,6 +164,23 @@ export interface components {
              * @description Additional context about service health
              */
             detail: string;
+        };
+        /**
+         * PriceData
+         * @description Price data for a 15-minute interval.
+         */
+        PriceData: {
+            /**
+             * Timestamp
+             * Format: date-time
+             * @description Timestamp of the interval in UTC.
+             */
+            timestamp: string;
+            /**
+             * Price
+             * @description Price in €/kWh.
+             */
+            price: number;
         };
         /**
          * PumpStatus

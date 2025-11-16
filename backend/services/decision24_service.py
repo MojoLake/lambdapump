@@ -10,6 +10,8 @@ from api.schemas import (
     Decision24Request,
     Decision24Response,
     Decision24Step,
+    FlowData,
+    PriceData,
     PumpStatus,
 )
 from config import (
@@ -116,7 +118,30 @@ def compute_decision24(request: Decision24Request) -> Decision24Response:
         solution["engine"],
     )
 
-    return Decision24Response(plan=schedule_steps)
+    # Generate timestamps for flow and price data
+    flow_data = [
+        FlowData(
+            timestamp=start_time
+            + timedelta(minutes=DECISION24_INTERVAL_MINUTES * (t + 1)),
+            flow=flow,  # * 3600,  # don't convert m³/s to m³/h for now
+        )
+        for t, flow in enumerate(adjusted_inflow)
+    ]
+
+    price_data = [
+        PriceData(
+            timestamp=start_time
+            + timedelta(minutes=DECISION24_INTERVAL_MINUTES * (t + 1)),
+            price=prices[t],
+        )
+        for t in range(len(prices))
+    ]
+
+    return Decision24Response(
+        plan=schedule_steps,
+        flow_data=flow_data,
+        price_data=price_data,
+    )
 
 
 def _normalize_start_time(raw: datetime) -> datetime:

@@ -71,9 +71,25 @@ class Decision24Step(BaseModel):
     reason: str = Field(..., description="Reason for the pump statuses.")
 
 
+class FlowData(BaseModel):
+    """Flow data for a 15-minute interval."""
+
+    timestamp: datetime = Field(..., description="Timestamp of the interval in UTC.")
+    flow: float = Field(..., description="Flow in m³/h.")
+
+
+class PriceData(BaseModel):
+    """Price data for a 15-minute interval."""
+
+    timestamp: datetime = Field(..., description="Timestamp of the interval in UTC.")
+    price: float = Field(..., description="Price in €/kWh.")
+
+
 class Decision24Response(BaseModel):
     """Response payload for the /decision24 endpoint."""
 
     plan: list[Decision24Step] = Field(
         ..., description="Ordered collection of 96 steps covering 24 hours."
     )
+    flow_data: list[FlowData] = Field(..., description="Flow data for the 24 hours.")
+    price_data: list[PriceData] = Field(..., description="Price data for the 24 hours.")

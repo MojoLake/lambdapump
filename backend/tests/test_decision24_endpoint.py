@@ -34,6 +34,8 @@ def _payload() -> dict:
 
 
 def _response_payload() -> Decision24Response:
+    from api.schemas import FlowData, PriceData
+
     pump_statuses = [
         PumpStatus(id="1.1", is_on=True, frequency=None),
         PumpStatus(id="1.2", is_on=False, frequency=None),
@@ -56,7 +58,25 @@ def _response_payload() -> Decision24Response:
         for i in range(DECISION24_STEP_COUNT)
     ]
 
-    return Decision24Response(plan=steps)
+    flow_data = [
+        FlowData(
+            timestamp=start_time
+            + timedelta(minutes=DECISION24_INTERVAL_MINUTES * (i + 1)),
+            flow=1500.0 + i * 10,
+        )
+        for i in range(DECISION24_STEP_COUNT)
+    ]
+
+    price_data = [
+        PriceData(
+            timestamp=start_time
+            + timedelta(minutes=DECISION24_INTERVAL_MINUTES * (i + 1)),
+            price=0.05 + i * 0.001,
+        )
+        for i in range(DECISION24_STEP_COUNT)
+    ]
+
+    return Decision24Response(plan=steps, flow_data=flow_data, price_data=price_data)
 
 
 def test_decision24_endpoint_returns_plan(monkeypatch) -> None:

@@ -22,5 +22,6 @@ export interface ScheduleStep {
 
 export interface Schedule {
   plan: ScheduleStep[];
+  flow_data: Array<{ timestamp: string; flow: number }>;
+  price_data: Array<{ timestamp: string; price: number }>;
 }
-
