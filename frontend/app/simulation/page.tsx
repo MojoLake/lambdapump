@@ -8,42 +8,15 @@ import { DataChart } from '@/components/DataChart';
 import { RotateCcw, Zap } from 'lucide-react';
 import { fetchDecision24Plan, type Decision24RequestBody } from '@/lib/apiClient';
 import {
-  InitialL1Volume,
-  InitialL2Volume,
-  animationSpeed,
   smallPumpFlowRate,
   largePumpFlowRate,
-  MaxL1Volume,
-  updateSpeed,
   smallPumpBasePower,
   largePumpBasePower,
 } from '@/lib/simulationConstants';
-
-interface PumpData {
-  id: string;
-  label: string;
-  active: boolean;
-  power: number;
-  position: { x: number; y: number };
-  stage: 1 | 2;
-  size: 'small' | 'large';
-}
-
-interface ChartDataPoint {
-  time: string;
-  flow: number;
-  price: number;
-}
-
-interface ScheduleStep {
-  timestamp: string;
-  pumps: Array<{ id: string; is_on: boolean; frequency?: number | null }>;
-  reason: string;
-}
-
-interface Schedule {
-  plan: ScheduleStep[];
-}
+import type { PumpData, Schedule } from '@/types/simulation';
+import { getInitialPumps } from '@/lib/pumpConfiguration';
+import { useChartData } from '@/hooks/useChartData';
+import { useWaterSimulation } from '@/hooks/useWaterSimulation';
 
 export default function SimulationPage() {
   // State for backend schedule
@@ -51,108 +24,21 @@ export default function SimulationPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Chart data
-  const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  // Pump state
+  const [pumps, setPumps] = useState<PumpData[]>(getInitialPumps());
 
-  // Simulation state
-  const [electricityPrice, setElectricityPrice] = useState(50);
-  const [inflow, setInflow] = useState(30); // m^3/h
-  const [l1volume, setl1volume] = useState(InitialL1Volume);
-  const [l2volume, setl2volume] = useState(InitialL2Volume);
-  const [cumulativeMoneySaved, setCumulativeMoneySaved] = useState(0);
+  // Use custom hooks for chart data and water simulation
+  const { chartData, currentIndex, inflow, electricityPrice, setCurrentIndex } =
+    useChartData(schedule);
 
-  // Moving average data structure for L2 flow (last 4 periods)
-  const [l2FlowHistory, setL2FlowHistory] = useState<number[]>([]);
-
-  const [pumps, setPumps] = useState<PumpData[]>([
-    {
-      id: '1.1',
-      label: '1.1',
-      active: false,
-      power: 0,
-      position: { x: 360, y: 340 },
-      stage: 1,
-      size: 'small',
-    },
-    {
-      id: '1.2',
-      label: '1.2',
-      active: false,
-      power: 0,
-      position: { x: 360, y: 280 },
-      stage: 1,
-      size: 'large',
-    },
-    {
-      id: '1.3',
-      label: '1.3',
-      active: false,
-      power: 0,
-      position: { x: 360, y: 220 },
-      stage: 1,
-      size: 'large',
-    },
-    {
-      id: '1.4',
-      label: '1.4',
-      active: false,
-      power: 0,
-      position: { x: 360, y: 160 },
-      stage: 1,
-      size: 'large',
-    },
-    {
-      id: '2.1',
-      label: '2.1',
-      active: false,
-      power: 0,
-      position: { x: 580, y: 380 },
-      stage: 2,
-      size: 'small',
-    },
-    {
-      id: '2.2',
-      label: '2.2',
-      active: false,
-      power: 0,
-      position: { x: 580, y: 320 },
-      stage: 2,
-      size: 'large',
-    },
-    {
-      id: '2.3',
-      label: '2.3',
-      active: false,
-      power: 0,
-      position: { x: 580, y: 260 },
-      stage: 2,
-      size: 'large',
-    },
-    {
-      id: '2.4',
-      label: '2.4',
-      active: false,
-      power: 0,
-      position: { x: 580, y: 200 },
-      stage: 2,
-      size: 'large',
-    },
-  ]);
-
-  // Load chart data on mount
-  useEffect(() => {
-    fetch('/data/sample_time_series.json')
-      .then((res) => res.json())
-      .then((data) => {
-        setChartData(data);
-        if (data.length > 0) {
-          setInflow(data[0].flow);
-          setElectricityPrice(data[0].price);
-        }
-      })
-      .catch((err) => console.error('Failed to load chart data:', err));
-  }, []);
+  const { l1volume, l2volume, cumulativeMoneySaved, resetSimulation } = useWaterSimulation({
+    inflow,
+    pumps,
+    electricityPrice,
+    currentIndex,
+    chartData,
+    schedule,
+  });
 
   // Fetch optimization from backend
   const handleStartOptimization = async () => {
@@ -174,10 +60,7 @@ export default function SimulationPage() {
       const response = await fetchDecision24Plan(request);
       setSchedule(response);
       setCurrentIndex(0);
-      setl1volume(InitialL1Volume);
-      setl2volume(InitialL2Volume);
-      setL2FlowHistory([]);
-      setCumulativeMoneySaved(0);
+      resetSimulation();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch optimization');
       console.error('Optimization error:', err);
@@ -206,91 +89,9 @@ export default function SimulationPage() {
     );
   }, [currentIndex, schedule]);
 
-  // Chart animation logic
-  useEffect(() => {
-    if (!schedule || currentIndex >= chartData.length - 1) return;
-
-    const interval = setInterval(() => {
-      setCurrentIndex((prevIndex) => {
-        if (prevIndex + 1 < chartData.length) {
-          return prevIndex + 1;
-        } else {
-          clearInterval(interval);
-          return prevIndex;
-        }
-      });
-    }, animationSpeed);
-
-    return () => clearInterval(interval);
-  }, [currentIndex, chartData.length, schedule]);
-
-  // Update inflow and electricityPrice based on current chart data
-  useEffect(() => {
-    if (chartData[currentIndex]) {
-      setInflow(chartData[currentIndex].flow);
-      setElectricityPrice(chartData[currentIndex].price);
-    }
-  }, [currentIndex, chartData]);
-
-  // Update L1 based on INFLOW
-  useEffect(() => {
-    if (!schedule || currentIndex >= chartData.length - 1) return;
-
-    const flowPerInterval = inflow / 4 / 2;
-    const interval = setInterval(() => {
-      setl1volume((prev) => prev + flowPerInterval);
-    }, updateSpeed);
-
-    return () => clearInterval(interval);
-  }, [inflow, currentIndex, chartData.length, schedule]);
-
-  // Simulate water level changes due to PUMPS + DRAIN L2
-  useEffect(() => {
-    if (!schedule || currentIndex >= chartData.length - 1) return;
-
-    const interval = setInterval(() => {
-      const activeSmallPumpsSum = pumps.filter((p) => p.size === 'small' && p.active).length;
-      const activeLargePumpsSum = pumps.filter((p) => p.size === 'large' && p.active).length;
-
-      const totalFlow =
-        activeSmallPumpsSum * smallPumpFlowRate + activeLargePumpsSum * largePumpFlowRate;
-      const flowPerInterval = totalFlow / 4 / 2;
-
-      setl1volume((prev) => {
-        const newLevel = prev - flowPerInterval;
-        return Math.max(0, Math.min(MaxL1Volume, newLevel));
-      });
-
-      setL2FlowHistory((prev) => {
-        const updated = [...prev, totalFlow];
-        return updated.length > 4 ? updated.slice(-4) : updated;
-      });
-
-      setl2volume((prev) => {
-        const validHistory = l2FlowHistory.slice(-4);
-        const movingAverage = validHistory.reduce((sum, val) => sum + val, 0) / validHistory.length;
-
-        const drainRatePerInterval = l2FlowHistory.length > 0 ? movingAverage / 4 / 2 : 0;
-
-        const newLevel = prev + flowPerInterval - drainRatePerInterval;
-        return Math.max(0, Math.min(MaxL1Volume, newLevel));
-      });
-
-      // Calculate money saved: (2600 kW - totalActivePumpPower) * electricityPrice
-      const totalActivePumpPower = pumps.reduce((sum, p) => sum + (p.active ? p.power : 0), 0);
-      const moneySavedPerInterval = ((2600 - totalActivePumpPower) * electricityPrice) / 4 / 2;
-      setCumulativeMoneySaved((prev) => prev + moneySavedPerInterval);
-    }, updateSpeed);
-
-    return () => clearInterval(interval);
-  }, [inflow, pumps, currentIndex, chartData.length, electricityPrice, l2FlowHistory, schedule]);
-
   const handleRestart = () => {
     setCurrentIndex(0);
-    setl1volume(InitialL1Volume);
-    setl2volume(InitialL2Volume);
-    setL2FlowHistory([]);
-    setCumulativeMoneySaved(0);
+    resetSimulation();
   };
 
   return (
